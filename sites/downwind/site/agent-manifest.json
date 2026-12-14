@@ -1,0 +1,53 @@
+{
+  "brand": "Downwind",
+  "networks": [
+    {
+      "name": "downwind",
+      "front_man": "day_desk",
+      "hocon": "./downwind.network.json",
+      "description": "Tell me when people will be outdoors. I'll find whose dust is blowing your way and ask for the smallest change that helps.",
+      "tags": ["air-quality", "schools", "neighbours"],
+      "sample_queries": [
+        "Sports day is 8 to 11 and football practice is 4 to 5. Who is upwind?",
+        "Ask the neighbours on the list.",
+        "Write the notice for parents in Marathi.",
+        "Is the air safe for a child with asthma?"
+      ]
+    }
+  ],
+  "llm_router": "%%ROUTER%%",
+  "allowed_peers": ["%%TERNORIGIN%%", "%%MUDFLATORIGIN%%", "%%PALMORIGIN%%"],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Only neighbours who are upwind when people are outdoors are offered to the agents, and each message is shown to the visitor first."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "downwind",
+    "front_man": "day_desk",
+    "available": false,
+    "reason": "Downwind works with the page in front of the visitor."
+  },
+  "theme": { "primary": "#B8264F" },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [{ "network": "downwind", "front_man": "day_desk", "aliases": ["downwind", "day_desk"], "url": "downwind" }],
+    "imports": [],
+    "link_updates": { "mode": "browser-local" }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": ["get_day", "set_day", "get_ask_list", "get_notice_facts", "set_notice"]
+  }
+}
