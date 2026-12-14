@@ -152,6 +152,18 @@ test("suggests moving your own activity first, unless it is fixed or the air is 
   assert.equal(d.moveYourself({ activity, neighbours: around, links, background: worseLater }), null);
 });
 
+test("never moves anything into still air", () => {
+  const place = { x: 0, y: 0 };
+  const around = [neighbour("east", 400, 0, [job({ start: 8, end: 10, can: ["shift"] })], [8, 12])];
+  const sky = weather((hour) => ({ from: 90, speed: hour >= 10 ? 0.2 : 2 }));
+  const links = d.windLinks({ place, neighbours: around, weather: sky });
+  const activities = [{ start: 8, end: 10 }, { start: 11, end: 12 }];
+  // 10 to 12 would reach the second activity in still air, and 9 to 11 stays in the first.
+  const { plans } = d.fewestFavours({ neighbours: around, links, activities });
+  assert.equal(plans.at(-1).asks[0].start, 9);
+  assert.equal(d.moveYourself({ activity: { start: 8, end: 10 }, neighbours: around, links, background: Array(24).fill(50) }), null);
+});
+
 test("a receipt fails when a word, the key or the signature changes", async () => {
   const keys = await d.newSigningKeys();
   const receipt = await d.signReceipt({ to: "school", start: 14, job: { id: "dig" } }, keys.privateKey);

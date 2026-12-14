@@ -70,9 +70,13 @@ export function jobChoices(job, links, activities, open) {
     overlap(start, start + job.end - job.start, hour) ? jobAdds(job, links[hour], damped) : 0));
   const now = at(job.start, job.damped);
   const choices = [{ change: "none", left: now, effort: 0 }];
+  // In still air nobody can say where the dust goes, so never move a job into it.
+  const intoStillAir = (start) => activities.some((activity) => links.some((link, hour) => (
+    link.calm && overlap(activity.start, activity.end, hour)
+    && overlap(start, start + job.end - job.start, hour) && !overlap(job.start, job.end, hour))));
   if (job.can.includes("shift")) {
     for (let start = open[0]; start + (job.end - job.start) <= open[1]; start += 1) {
-      if (start === job.start) continue;
+      if (start === job.start || intoStillAir(start)) continue;
       choices.push({ change: "shift", start, left: at(start, job.damped), effort: Math.abs(start - job.start) });
     }
   }
@@ -147,6 +151,8 @@ export function moveYourself({ activity, neighbours, links, background, open = [
   for (let start = open[0]; start + length <= open[1]; start += 1) {
     if (start === activity.start) continue;
     const slot = { start, end: start + length };
+    // Still air is unknown air, not clean air.
+    if (links[0]?.hours.some((link, hour) => link.calm && overlap(slot.start, slot.end, hour))) continue;
     const added = average(slot, total);
     const behind = average(slot, background);
     const better = added <= (1 - ENOUGH) * now.added && added + behind < now.added + now.background - WORTH_ASKING;
