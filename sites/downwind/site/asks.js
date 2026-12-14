@@ -1,0 +1,111 @@
+// "The smallest favour": how far 0, 1, 2 or 3 requests would go, and a card for each one.
+import { changeWords, clock, element } from "./words.js";
+
+const NUMBERS = ["nobody", "one neighbour", "two neighbours", "three neighbours", "four neighbours", "five neighbours"];
+const amount = (value) => (value < 1 ? "under 1" : `${Math.round(value)}`);
+const list = (names) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);
+
+export class AsksPanel {
+  /** start(asks) begins asking; contact does the rest. */
+  constructor({ root, store, contact, start, usesAi }) {
+    Object.assign(this, { root, store, contact, start, usesAi });
+    this.waiting = new Map();
+    store.addEventListener("change", (event) => event.detail !== "hour" && this.draw());
+    this.draw();
+  }
+
+  /** Show the exact words on the neighbour's card and wait for the visitor's choice. */
+  consent({ id }) {
+    return new Promise((resolve) => {
+      this.waiting.set(id, resolve);
+      this.draw();
+      const card = this.root.querySelector(`[data-neighbour="${CSS.escape(id)}"]`);
+      card?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      card?.querySelector("h3")?.focus({ preventScroll: true });
+    });
+  }
+
+  choose(id, yes) {
+    const resolve = this.waiting.get(id);
+    this.waiting.delete(id);
+    resolve?.(yes);
+  }
+
+  draw() {
+    const { store } = this;
+    const { view } = store;
+    const focused = document.activeElement?.closest?.("[data-focus]")?.dataset.focus;
+    this.root.hidden = !view.worthAsking && !store.asks.size;
+    if (this.root.hidden) return this.root.replaceChildren();
+    const started = [...store.asks.values()].some((entry) => !["refused", "declined"].includes(entry.status));
+    const cards = [...new Set([...store.asks.keys(), ...view.asks.map((ask) => ask.neighbour)])];
+    const fresh = view.asks.filter((ask) => !store.asks.has(ask.neighbour));
+    const parts = [
+      element("h2", {}, "The smallest favour"),
+      element("p", {}, `Neighbours would add about ${amount(view.now)} µg/m³ of PM10 while people are outdoors. Each row is what would be left.`),
+      element("fieldset", { class: "favours", disabled: started }, element("legend", { class: "hidden" }, "How many neighbours to ask"),
+        ...view.plans.map((plan, count) => element("label", { class: count === view.count ? "on" : "" },
+          element("input", { type: "radio", name: "count", value: count, checked: count === view.count, "data-focus": `count-${count}`, onchange: () => store.setCount(count) }),
+          element("span", { class: "who" }, count ? `Ask ${NUMBERS[count]}` : "Ask nobody", count === view.pick && count ? element("em", {}, "Enough") : null),
+          element("span", { class: "left" }, element("i", { style: `width:${view.now ? (plan.added / view.now) * 100 : 0}%` }), element("b", {}, amount(plan.added)))))),
+      ...cards.map((id) => this.card(id)),
+      fresh.length ? element("button", { type: "button", class: "main", "data-focus": "start", onclick: () => this.start(fresh) },
+        `Ask ${list(fresh.map((ask) => store.neighbour(ask.neighbour).name))}`) : null,
+      fresh.length ? element("p", { class: "hint" }, `You'll see the exact words before anything is sent. ${this.usesAi() ? "Your agents write them." : "No AI is used."}`) : null,
+    ];
+    this.root.replaceChildren(...parts.filter(Boolean));
+    if (focused) this.root.querySelector(`[data-focus="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
+    return undefined;
+  }
+
+  card(id) {
+    const { store, contact } = this;
+    const neighbour = store.neighbour(id);
+    const entry = store.asks.get(id);
+    const ask = entry?.ask || store.view.asks.find((one) => one.neighbour === id);
+    const status = entry?.status || "idle";
+    const button = (words, act, main = false) => element("button", { type: "button", class: main ? "main" : "", "data-focus": `${id}-${words}`, onclick: act }, words);
+    const buttons = (...all) => element("div", { class: "buttons" }, ...all);
+    const says = entry?.say ? element("blockquote", {}, entry.say) : null;
+    const leaves = (change) => `That would leave about ${amount(store.wouldLeave(id, change))} µg/m³ from neighbours.`;
+    const site = neighbour.url ? element("a", { href: contact.link(neighbour), target: "_blank", rel: "noopener" }, `Open ${neighbour.name}'s site`) : null;
+    const skip = () => { store.updateAsk(id, { status: "refused", skip: true }); };
+
+    const body = {
+      idle: () => [element("p", {}, `Clears about ${amount(ask.clears)} of the ${amount(store.view.now)} µg/m³.`)],
+      consent: () => [
+        element("p", {}, `Send this to ${neighbour.name}${neighbour.url ? ` (${new URL(neighbour.url).host})` : ""}?`),
+        element("blockquote", {}, entry.text),
+        element("p", { class: "hint" }, "That's all they get. Your name, your plans and who'll be there stay here."),
+        buttons(button("Send it", () => this.choose(id, true), true), button("Don't send", () => this.choose(id, false))),
+      ],
+      asking: () => [element("p", { class: "busy" }, "Waiting for their answer…")],
+      offered: () => [
+        element("p", { class: "verdict" }, entry.counter ? "They offered something else" : "They said yes"), says,
+        element("p", {}, leaves(entry.offer)),
+        element("p", { class: "hint" }, "Nothing changes until you confirm it in their own window."),
+        buttons(button(`Confirm with ${neighbour.name}`, () => contact.confirm(id), true), button("No thanks", skip)),
+      ],
+      confirming: () => [element("p", { class: "busy" }, `Finish in ${neighbour.name}'s window…`)],
+      waiting: () => [
+        element("p", { class: "verdict" }, "A person has to decide"), says,
+        neighbour.fictional ? element("p", { class: "hint" }, `In this demo, that's you. Open their site, answer the request in their inbox, then come back.`) : null,
+        buttons(button("Check for an answer", () => contact.checkAgain(id), true), site),
+      ],
+      promised: () => [
+        element("p", { class: "verdict" }, "Promised, and the signature checks out"),
+        element("p", {}, `${neighbour.name} changed its day. We can't see whether a promise is kept, so look out of the window too.`),
+        element("details", {}, element("summary", {}, "Signed receipt"), element("pre", {}, JSON.stringify(entry.receipt, null, 2))), buttons(site),
+      ],
+      refused: () => [element("p", { class: "verdict" }, entry.skip && entry.offer ? "You turned this down" : "They said no"), says,
+        !entry.skip ? buttons(button("Look for another way", skip)) : null],
+      declined: () => [element("p", { class: "verdict" }, "You didn't send this"), buttons(button("Ask after all", () => contact.ask(ask)))],
+      failed: () => [element("p", { class: "verdict" }, "No answer yet"), buttons(button("Try again without AI", () => contact.ask(ask), true))],
+    }[status]();
+    const shown = entry?.offer && ["offered", "promised", "confirming"].includes(status) ? { ...entry.offer, label: ask.label, from: ask.from } : ask;
+    return element("article", { class: `ask ${status}`, "data-neighbour": id, "aria-label": neighbour.name },
+      element("h3", { tabindex: "-1" }, neighbour.name),
+      element("p", { class: "what" }, changeWords(shown), shown.change === "shift" ? element("span", {}, ` (done by ${clock(shown.start + ask.hours)})`) : null),
+      ...body, entry?.note ? element("p", { class: "problem", role: "alert" }, entry.note) : null);
+  }
+}
