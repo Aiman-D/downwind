@@ -1,0 +1,9 @@
+{
+  "name": "dustline",
+  "version": "0.1.0",
+  "description": "Who is upwind of you, hour by hour, and which small change would help most. Plain JavaScript, no dependencies.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": { ".": "./index.js" },
+  "files": ["*.js", "README.md"]
+}
