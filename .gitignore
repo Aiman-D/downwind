@@ -7,3 +7,5 @@ dist/
 .DS_Store
 .wrangler/
 test-results/
+.dev/
+.claude/
