@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Downwind: ask the right neighbour for the smallest favour</title>
+  <meta name="description" content="Downwind shows a school whose dust is blowing its way, hour by hour, and its agents ask those neighbours' own agents for the smallest change that helps.">
+  <meta name="theme-color" content="#E9EEEC">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#asks">Skip to the requests</a>
+  <header class="top">
+    <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 11h17a4.5 4.5 0 1 0-4.5-4.5M3 17h23a3.6 3.6 0 1 1-3.6 3.6M3 23h10a3.4 3.4 0 1 1-3.4 3.4" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>Downwind</a>
+    <nav aria-label="Pages"><a href="own.html">Use my place</a><a href="kit.html">Make dust? Get a site</a><a href="proof.html">Proof</a></nav>
+  </header>
+
+  <main>
+    <div class="story">
+      <section class="lead" aria-live="polite">
+        <h1 id="headline">Whose dust is blowing your way?</h1>
+        <p id="detail">Working out the wind…</p>
+      </section>
+
+      <section aria-labelledby="day-title">
+        <h2 id="day-title">Your day</h2>
+        <p id="which-day"></p>
+        <div class="switch" role="group" aria-label="Which day">
+          <button type="button" id="saved" aria-pressed="true">Saved day</button><button type="button" id="live" aria-pressed="false">Tomorrow, live</button>
+        </div>
+        <p id="day-status" role="status" class="hint"></p>
+        <ul id="activities"></ul>
+        <button type="button" id="add-activity" class="quiet">Add a time</button>
+        <form id="say">
+          <label for="day-text">Or say it in your own words</label>
+          <div class="row"><input id="day-text" autocomplete="off" maxlength="300" placeholder="Sports day 8 to 11, football 4 to 5"><button type="submit">Read it</button></div>
+          <p id="say-hint" class="hint">Read on this page without AI.</p>
+          <p id="say-status" role="status"></p>
+        </form>
+      </section>
+
+      <section id="moves" hidden></section>
+      <section id="asks"></section>
+
+      <section aria-labelledby="notice-title">
+        <h2 id="notice-title">Tell everyone</h2>
+        <div class="row between"><label for="language">Notice in</label><select id="language"></select></div>
+        <label class="hidden" for="notice">Notice</label>
+        <textarea id="notice" rows="13" spellcheck="false"></textarea>
+        <div class="row"><button type="button" id="copy">Copy the notice</button><span id="copy-status" role="status"></span></div>
+        <p class="hint">Check it before you send it, above all in a language you don't read.</p>
+      </section>
+
+      <section id="agents" aria-labelledby="agents-title">
+        <h2 id="agents-title">Talk to the agents</h2>
+        <p id="agents-status" role="status">Connecting the agents…</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+
+      <footer>
+        <p>Dust levels are rough estimates from a wind model and published averages, to help you choose whom to ask. They aren't readings, and they can't tell you the air is safe.</p>
+        <p>The school and its neighbours are made up. The weather is real: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0), with background PM10 from the <a href="https://atmosphere.copernicus.eu/">CAMS</a> global forecast. <a href="method.html">How the estimate works</a>.</p>
+        <p>For other agents: <a href="agent-manifest.json">manifest</a>, <a href="downwind.network.json">agent network</a>.</p>
+      </footer>
+    </div>
+
+    <div class="sky">
+      <div id="map" class="map"></div>
+      <section id="strip" class="strip" aria-label="The day, hour by hour"></section>
+    </div>
+  </main>
+</body>
+</html>
