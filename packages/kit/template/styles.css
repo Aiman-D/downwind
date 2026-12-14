@@ -1,0 +1,109 @@
+@import url("fonts/anek.css");
+
+:root {
+  --main: #1f5c5b; --deep: #123b3b; --accent: #f2b33d; --paper: #eef3f0;
+  --ink: color-mix(in srgb, var(--deep) 55%, #10151a);
+  --quiet: color-mix(in srgb, var(--ink) 72%, var(--paper));
+  --line: color-mix(in srgb, var(--deep) 22%, var(--paper));
+  --dust: #c08a3e;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1.0625rem/1.5 "Anek", system-ui, sans-serif; }
+h1, h2, p, ul, fieldset { margin: 0; padding: 0; border: 0; }
+h1 { font-size: clamp(2.5rem, 9vw, 5.5rem); font-weight: 800; font-stretch: 78%; line-height: .92; letter-spacing: -.01em; text-wrap: balance; }
+h2 { font-size: 1.75rem; font-weight: 700; font-stretch: 88%; line-height: 1.1; }
+a { color: inherit; text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+h1:focus, h2:focus { outline: none; }
+.hidden, .skip:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[hidden] { display: none !important; }
+
+button, select, input[type="date"], input[type="password"], input:not([type]) {
+  min-height: 44px; padding: .4rem .9rem; border: 2px solid var(--main); border-radius: 4px; background: transparent; color: inherit; font: inherit;
+}
+button { font-weight: 600; cursor: pointer; }
+button:hover { background: color-mix(in srgb, var(--main) 12%, transparent); }
+button.main { background: var(--main); color: #fff; }
+button.main:hover { background: var(--deep); }
+button:disabled, select:disabled { opacity: .55; cursor: default; }
+.buttons { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.eyebrow { font-weight: 600; }
+.problem { color: #9c2b1b; font-weight: 600; }
+
+/* The painted board on the fence, which every building site in the city has to put up. */
+.hoarding { position: relative; overflow: hidden; background: var(--deep); color: #fff; }
+.scene { display: block; width: 100%; height: clamp(150px, 26vw, 300px); object-fit: cover; object-position: 50% 100%; }
+.panel {
+  padding: 1.6rem max(1.2rem, calc((100% - 60rem) / 2 + 1.2rem)) 2rem;
+  background: repeating-linear-gradient(90deg, var(--main) 0 22px, color-mix(in srgb, var(--main) 90%, #000) 22px 26px);
+  border-top: 10px solid var(--accent);
+}
+.panel .eyebrow { color: var(--accent); }
+.panel p:last-child { max-width: 46ch; margin-top: .8rem; font-size: 1.15rem; }
+.fictional { padding: .5rem max(1.2rem, calc((100% - 60rem) / 2 + 1.2rem)); background: var(--deep); font-size: .95rem; }
+
+main { max-width: 60rem; margin: 0 auto; padding: 2.2rem 1.2rem 1rem; display: grid; gap: 3rem; }
+section { display: grid; gap: .9rem; min-width: 0; }
+.title-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .8rem; }
+.day { display: flex; gap: .4rem; }
+
+.strip-chart { position: relative; height: 116px; border-bottom: 2px solid var(--ink); margin-bottom: 1.8rem; }
+.tick { position: absolute; top: 100%; transform: translateX(-50%); padding-top: .3rem; font-size: .875rem; white-space: nowrap; }
+.tick::before { content: ""; position: absolute; left: 50%; bottom: 100%; height: 100px; border-left: 1px solid var(--line); }
+.tick:first-child { transform: none; } .tick:first-child::before { left: 0; }
+.block, .was { position: absolute; bottom: 0; height: 64px; border-radius: 4px 4px 0 0; }
+.block {
+  display: flex; align-items: end; padding: .35rem .5rem; overflow: hidden; font-size: .95rem; font-weight: 600; line-height: 1.1; color: #2d1d05;
+  background: radial-gradient(circle, #8a5a1c 1px, transparent 1.4px) 0 0 / 7px 7px, #e7bd7c;
+}
+.block > span { padding: 0 .3rem; border-radius: 3px; background: #f0cf98; }
+.block.damped > span { background: #d3e8e8; }
+.block.damped { background: radial-gradient(circle, #4d8a8f 1px, transparent 1.4px) 0 0 / 14px 14px, #bcd9da; color: #0f3437; }
+.was { border: 2px dashed var(--dust); border-bottom: 0; }
+
+.jobs, .requests { list-style: none; display: grid; }
+.jobs li, .requests li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .6rem 1rem; padding: .9rem 0; border-top: 1px solid var(--line); }
+.jobs li > div:first-child, .requests li > div:first-child { display: flex; flex-wrap: wrap; gap: .1rem .9rem; }
+.promise { font-weight: 600; color: var(--main); }
+.requests .person .promise { color: #9a5b00; }
+.empty { color: var(--quiet); }
+
+#ask { padding: 1.3rem; background: #fff; border-radius: 6px; }
+#ask form, fieldset { display: grid; gap: .8rem; }
+legend { padding: 0 0 .5rem; font-weight: 600; }
+.choice { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; min-height: 44px; }
+.choice input { width: 1.2rem; height: 1.2rem; accent-color: var(--main); margin: 0; }
+#answer { display: grid; justify-items: start; gap: .8rem; }
+.says { font-size: 1.2rem; font-weight: 600; }
+
+#agent-app {
+  --ns-font: "Anek", system-ui, sans-serif; --ns-bg: #fff; --ns-fg: var(--ink); --ns-primary: var(--main); --ns-accent: var(--main);
+  --ns-border: var(--line); --ns-panelbg: #fff; --ns-msgbg: var(--paper); --ns-muted: var(--quiet);
+}
+#agent-app.ns-composed-app [data-ns-slot="chat"] { height: 380px; margin-bottom: .8rem; }
+#agent-app .ns-chat { height: 100%; min-height: 0; background: #fff; border-radius: 6px; }
+#agent-app .ns-header, #agent-app .ns-action-status { display: none; }
+#agent-app button { min-height: 40px; border-width: 1px; }
+#agent-app .ns-msg { overflow-wrap: break-word; }
+[data-ns-slot="agents"] { display: none; }
+footer { max-width: 60rem; margin: 2rem auto 0; padding: 1.2rem; border-top: 1px solid var(--line); font-size: .95rem; display: grid; gap: .3rem; }
+
+dialog, .window .board { max-width: 34rem; }
+dialog { border: 0; border-top: 10px solid var(--accent); border-radius: 6px; padding: 1.6rem; color: var(--ink); }
+dialog[open] { display: grid; gap: .8rem; }
+dialog::backdrop { background: rgb(10 20 25 / .6); }
+.window .strip { display: flex; justify-content: space-between; gap: 1rem; padding: .8rem 1.2rem; background: var(--deep); color: #fff; border-bottom: 8px solid var(--accent); }
+.window .board { display: grid; gap: .9rem; margin: 0 auto; padding: 1.8rem 1.2rem; }
+.window h1 { font-size: clamp(1.8rem, 7vw, 2.6rem); line-height: 1; }
+.window .when { font-size: 1.2rem; font-weight: 600; }
+.window form { display: grid; gap: .5rem; margin-top: .6rem; }
+.window label { font-weight: 600; }
+.hint { color: var(--quiet); font-size: .95rem; }
+
+@media (max-width: 560px) {
+  .block { font-size: .8rem; }
+  .jobs button { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

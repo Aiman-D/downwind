@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>%%NAME%%: today's dust diary</title>
+  <meta name="description" content="%%NAME%% publishes its dusty work and answers neighbours who need it moved or damped down.">
+  <meta name="theme-color" content="%%MAIN%%">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css" data-site-styles>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#diary">Skip to the dust diary</a>
+  <header class="hoarding">
+    <img class="scene" src="art.svg" alt="">
+    <div class="panel">
+      <p class="eyebrow" id="what"></p>
+      <h1>%%NAME%%</h1>
+      <p id="about"></p>
+    </div>
+    <p class="fictional" id="fictional" hidden>Made-up business, built to demonstrate neighbours' agents working together.</p>
+  </header>
+
+  <main>
+    <section id="diary" aria-labelledby="diary-title">
+      <div class="title-row">
+        <h2 id="diary-title">Dust diary</h2>
+        <div class="day">
+          <button type="button" id="day-before" aria-label="Day before">←</button>
+          <label class="hidden" for="date">Day</label>
+          <input type="date" id="date">
+          <button type="button" id="day-after" aria-label="Day after">→</button>
+        </div>
+      </div>
+      <p id="day-words" aria-live="polite"></p>
+      <div class="strip-chart" id="chart" role="img" aria-label=""></div>
+      <ul class="jobs" id="jobs"></ul>
+    </section>
+
+    <section id="ask" aria-labelledby="ask-title" hidden>
+      <h2 id="ask-title" tabindex="-1">Ask us to change it</h2>
+      <form id="ask-form">
+        <fieldset>
+          <legend id="ask-job"></legend>
+          <label class="choice" id="shift-choice"><input type="radio" name="change" value="shift"> Start at a different time
+            <select id="start" aria-label="New start time"></select></label>
+          <label class="choice" id="damp-choice"><input type="radio" name="change" value="damp"> Keep the dust down with water and covers</label>
+        </fieldset>
+        <div class="buttons"><button class="main" type="submit">See if we can</button><button type="button" id="ask-close">Close</button></div>
+      </form>
+      <div id="answer" role="status"></div>
+    </section>
+
+    <section id="inbox" aria-labelledby="inbox-title">
+      <h2 id="inbox-title">Inbox</h2>
+      <p id="inbox-note"></p>
+      <form id="owner-form" hidden>
+        <label for="owner">Owner's code</label>
+        <div class="buttons"><input id="owner" type="password" autocomplete="current-password"><button type="submit">Open inbox</button></div>
+      </form>
+      <ul class="requests" id="requests"></ul>
+    </section>
+
+    <section id="assistant" aria-labelledby="assistant-title">
+      <h2 id="assistant-title">Ask our agent</h2>
+      <p>It answers from the diary above and passes on requests. Other websites' agents can ask it too. Messages go to the AI provider named in its settings.</p>
+      <p id="assistant-status" role="status">Connecting… If this stays, the agent couldn't load. Everything above still works.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div data-ns-slot="chat"></div>
+        <div data-ns-slot="agents"></div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>For other agents: <a href="agent-manifest.json">manifest</a>, <a href="%%NETWORK%%.network.json">agent network</a>, <a href="neighbour.json">site details</a>.</p>
+    <p>Made with the <a href="%%DOWNWIND%%/kit.html">Downwind neighbour kit</a>. Dust levels are estimates from published averages, not readings.</p>
+  </footer>
+</body>
+</html>
