@@ -1,0 +1,7 @@
+{
+  "name": "dustline-kit",
+  "version": "0.1.0",
+  "description": "Turns a short form into a ready-to-host agentic website for a business that makes dust.",
+  "license": "Apache-2.0",
+  "type": "module"
+}
