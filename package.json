@@ -1,0 +1,16 @@
+{
+  "name": "downwind",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Agentic websites that find who is upwind of you and ask them for the smallest change that helps.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/dev.mjs",
+    "test": "node --test \"tests/**/*.test.mjs\" \"packages/**/*.test.mjs\"",
+    "check": "node scripts/check.mjs",
+    "e2e": "node tests/browser/run.mjs"
+  }
+}
