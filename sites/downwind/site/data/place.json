@@ -1,0 +1,17 @@
+{
+  "name": "Khadi Lane School",
+  "kind": "school",
+  "fictional": true,
+  "lat": 19.03,
+  "lon": 73.03,
+  "utcOffset": 5.5,
+  "activities": [
+    { "id": "sports", "label": "Sports day", "start": 8, "end": 11, "fixed": true },
+    { "id": "football", "label": "Football practice", "start": 16, "end": 17, "fixed": true }
+  ],
+  "neighbours": {
+    "tern-tower": { "bearing": 48, "metres": 450 },
+    "palm-row": { "bearing": 97, "metres": 270 },
+    "mudflat-readymix": { "bearing": 296, "metres": 560 }
+  }
+}
