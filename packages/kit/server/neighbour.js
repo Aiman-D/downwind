@@ -3,7 +3,8 @@
 //
 // env: DB (D1 or the shim), SIGNING_KEY (private JWK as text), and either DEMO="1" or
 // OWNER_TOKEN. With DEMO, every visitor gets their own copy of the day for 24 hours and can
-// open its inbox. Without it there is one real day, and the inbox needs the token.
+// open its inbox, and DEMO_DAY names a saved day that can be replayed at any time. Without
+// DEMO there is one real day, and the inbox needs the token.
 
 import { applyChange, readDiary } from "../../dustline/diary.js";
 import { publicPart, signReceipt } from "../../dustline/receipts.js";
@@ -83,8 +84,8 @@ export function createNeighbour({ profile, rules }) {
     return { date, diary: day, promises: made };
   }
 
-  // A demo can replay a past day, which would otherwise be too late to change.
-  const rehearsing = (env, date, now) => env.DEMO === "1" && Date.parse(`${date}T23:59:59Z`) < now;
+  // A demo can replay its saved day, or any past day, whatever the clock says now.
+  const rehearsing = (env, date, now) => env.DEMO === "1" && (date === env.DEMO_DAY || Date.parse(`${date}T23:59:59Z`) < now);
 
   const answer = (row) => {
     const job = profile.jobs.find((one) => one.id === row.job);

@@ -2,8 +2,13 @@
 // browsers share cookies between ports of one host and Downwind is where a visitor may save
 // an AI key.
 
+import { readFileSync } from "node:fs";
+
 export const NEIGHBOURS = ["tern-tower", "mudflat-readymix", "palm-row"];
 export const SITES = ["downwind", ...NEIGHBOURS];
+
+/** The real day Downwind ships with. The demo neighbours can replay it at any time. */
+export const DEMO_DAY = JSON.parse(readFileSync(new URL("../sites/downwind/site/data/saved-day.json", import.meta.url), "utf8")).date;
 
 const LOCAL = {
   downwind: "http://localhost:8400",

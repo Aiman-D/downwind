@@ -19,7 +19,7 @@ export async function sharedActions(place) {
       slyData: { reads: ["visit_id"] },
       execute: async ({ date }, context) => {
         const day = await Api.diary({ date, ...given(context) });
-        return day.ok ? { ok: true, date, name: profile.name, diary: day.diary, promises: day.promises.length } : day;
+        return day.ok ? { ok: true, date, name: profile.name, diary: day.diary, promises: day.promises } : day;
       },
       ...place("read"),
     },

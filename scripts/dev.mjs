@@ -11,7 +11,7 @@ import { handleLlm } from "../packages/kit/server/llm.js";
 import { localDb } from "../packages/kit/server/local-db.js";
 import { createNeighbour } from "../packages/kit/server/neighbour.js";
 import { buildAll } from "./build.mjs";
-import { NEIGHBOURS, SITES, origins } from "./sites.mjs";
+import { DEMO_DAY, NEIGHBOURS, SITES, origins } from "./sites.mjs";
 import { staticSite } from "./static.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
@@ -36,7 +36,7 @@ export async function startSites({ all = origins(), extra = {}, only = SITES } =
     const folder = path.join(ROOT, "dist", site);
     if (!existsSync(folder)) continue;
     const { LLM_BASE_URL, LLM_API_KEY, LLM_MODEL, LLM_PER_VISITOR, LLM_PER_DAY } = process.env;
-    const env = { DB: localDb(), DEMO: "1", SIGNING_KEY: JSON.stringify(keys[site] || null), LLM_BASE_URL, LLM_API_KEY, LLM_MODEL, LLM_PER_VISITOR, LLM_PER_DAY, ...extra };
+    const env = { DB: localDb(), DEMO: "1", DEMO_DAY, SIGNING_KEY: JSON.stringify(keys[site] || null), LLM_BASE_URL, LLM_API_KEY, LLM_MODEL, LLM_PER_VISITOR, LLM_PER_DAY, ...extra };
     const neighbour = NEIGHBOURS.includes(site) ? createNeighbour({ profile: read("sites", site, "neighbour.json"), rules: read("sites", site, "rules.json") }) : null;
     const files = staticSite(folder);
     const origin = new URL(all[site]);
@@ -62,7 +62,7 @@ export async function startSites({ all = origins(), extra = {}, only = SITES } =
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  await buildAll();
+  buildAll();
   await startSites();
   for (const [site, origin] of Object.entries(origins())) console.log(`${site.padEnd(18)} ${origin}`);
 }

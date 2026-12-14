@@ -106,6 +106,10 @@ test("an offer cannot be confirmed once the work has started", async () => {
 
 test("a demo day can be replayed later, and old visits are cleared", async () => {
   const { call } = await start("tern-tower");
+  const tooLate = Date.parse(`${ask().date}T01:00:00Z`);
+  assert.equal((await call("POST", "/api/consider", ask(), { now: tooLate })).verdict, "refuse");
+  const replay = await start("tern-tower", { DEMO_DAY: ask().date });
+  assert.equal((await replay.call("POST", "/api/consider", ask(), { now: tooLate })).verdict, "accept");
   const january = Date.parse("2027-01-12T10:00:00Z");
   assert.equal((await call("POST", "/api/consider", ask(), { now: january })).verdict, "accept");
   await call("POST", "/api/consider", ask({ visit: "visit-0000000000000003" }), { now: january + 90_000_000 });
