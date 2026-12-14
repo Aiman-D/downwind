@@ -24,7 +24,7 @@
   "jobs": [
     {
       "id": "demolish",
-      "label": "Breaking up old walls",
+      "label": "Wall demolition",
       "kind": "earthworks",
       "size": 0.6,
       "start": 9,
@@ -36,7 +36,7 @@
     },
     {
       "id": "sort",
-      "label": "Sorting rubble",
+      "label": "Rubble sorting",
       "kind": "building",
       "size": 0.6,
       "start": 15,

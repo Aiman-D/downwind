@@ -54,7 +54,7 @@ test("private limits shape the answer and never appear in it", async () => {
   const palm = await start("palm-row");
   const counter = await palm.call("POST", "/api/consider", ask({ jobId: "demolish" }));
   assert.equal(counter.verdict, "counter");
-  assert.match(counter.say, /can't do breaking up old walls at 11 am, but we can damp/);
+  assert.match(counter.say, /can't do wall demolition at 11 am, but we can damp/);
 });
 
 test("a person decides when the rules say so, and asking again gets their answer", async () => {
@@ -89,6 +89,7 @@ test("bad, foreign and late requests are refused without changing anything", asy
   }
   assert.equal((await call("POST", "/api/consider", { ...ask(), caller: "x".repeat(5000) })).status, 413);
   assert.equal((await call("GET", "/api/nothing")).status, 404);
+  assert.equal((await call("GET", "/api/offer?id=guess")).status, 404);
   const late = await call("POST", "/api/consider", ask(), { now: Date.parse("2026-12-15T01:00:00Z") });
   assert.match(late.say, /10 hours' notice/);
   assert.equal((await call("GET", `/api/inbox?visit=${VISIT}`)).requests.length, 1);

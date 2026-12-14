@@ -7,7 +7,8 @@
 
 import { applyChange, readDiary } from "../../dustline/diary.js";
 import { publicPart, signReceipt } from "../../dustline/receipts.js";
-import { clock, decide, startsAt } from "./rules.js";
+import { clock } from "../template/words.js";
+import { decide, startsAt } from "./rules.js";
 
 const DAY = 86_400_000;
 const MOST_BODY = 4096;
@@ -85,13 +86,20 @@ export function createNeighbour({ profile, rules }) {
   // A demo can replay a past day, which would otherwise be too late to change.
   const rehearsing = (env, date, now) => env.DEMO === "1" && Date.parse(`${date}T23:59:59Z`) < now;
 
-  const answer = (row) => ({
-    offerId: row.id, verdict: row.verdict, offer: row.offer ? JSON.parse(row.offer) : null, say: row.say, date: row.date,
-    asked: { jobId: row.job, change: row.change, start: row.start },
-  });
+  const answer = (row) => {
+    const job = profile.jobs.find((one) => one.id === row.job);
+    return {
+      offerId: row.id, verdict: row.verdict, offer: row.offer ? JSON.parse(row.offer) : null, say: row.say, date: row.date,
+      asked: { jobId: row.job, label: job?.label || row.job, change: row.change, from: job?.start ?? row.start, start: row.start },
+    };
+  };
 
-  const findOffer = (env, visit, id) => env.DB.prepare("SELECT * FROM offers WHERE id = ? AND site = ? AND visit = ?")
-    .bind(String(id || ""), site, visit).first();
+  // An offer id is random and only its asker has it, so holding it is enough to use it.
+  async function findOffer(env, id) {
+    const row = await env.DB.prepare("SELECT * FROM offers WHERE id = ? AND site = ?").bind(String(id || ""), site).first();
+    if (!row) throw new Refused(404, "We can't find that request. It may have run out.");
+    return row;
+  }
 
   /** Answer a request to change one job. Asking the same thing again gets the same answer. */
   async function consider(env, body, now) {
@@ -125,9 +133,8 @@ export function createNeighbour({ profile, rules }) {
 
   /** Turn an accepted offer into a signed promise. Safe to send twice. */
   async function commit(env, body, now, origin) {
-    const visit = visitOf(env, body.visit);
-    const row = await findOffer(env, visit, body.offerId);
-    if (!row) throw new Refused(404, "We can't find that offer. It may have run out.");
+    const row = await findOffer(env, body.offerId);
+    const { visit } = row;
     if (!["accept", "counter"].includes(row.verdict)) throw new Refused(409, "We haven't agreed to that change.");
     const stored = () => env.DB.prepare("SELECT offer, receipt FROM promises WHERE site = ? AND visit = ? AND date = ? AND job = ?").bind(site, visit, row.date, row.job).first();
     const already = await stored();
@@ -156,17 +163,14 @@ export function createNeighbour({ profile, rules }) {
       .bind(site, visit).all();
     return {
       requests: results.map((row) => ({
-        ...answer(row), label: profile.jobs.find((job) => job.id === row.job)?.label || row.job,
-        caller: row.asked_by, created: row.created, promised: row.made_to !== null, madeTo: row.made_to || "",
+        ...answer(row), caller: row.asked_by, created: row.created, promised: row.made_to !== null, madeTo: row.made_to || "",
       })),
     };
   }
 
   /** The owner decides a request that was waiting for a person. */
   async function decideByHand(env, body) {
-    const visit = visitOf(env, body.visit);
-    const row = await findOffer(env, visit, body.offerId);
-    if (!row) throw new Refused(404, "That request is no longer in the inbox.");
+    const row = await findOffer(env, body.offerId);
     if (!["yes", "no"].includes(body.answer)) throw new Refused(400, "Answer yes or no.");
     if (row.verdict !== "person") throw new Refused(409, "That request already has an answer.");
     const offer = JSON.parse(row.offer);
@@ -174,7 +178,7 @@ export function createNeighbour({ profile, rules }) {
       : offer.change === "damp" ? "Yes. We'll keep the dust down all the way through."
       : `Yes. We can do it from ${clock(offer.start)} to ${clock(offer.end)}.`;
     await env.DB.prepare("UPDATE offers SET verdict = ?, say = ? WHERE id = ? AND verdict = 'person'").bind(body.answer === "yes" ? "accept" : "refuse", say, row.id).run();
-    return answer(await findOffer(env, visit, row.id));
+    return answer(await findOffer(env, row.id));
   }
 
   /** Handle one request, or return null when the path is not the server's. */
@@ -187,6 +191,7 @@ export function createNeighbour({ profile, rules }) {
           return json(await diary(env, visitOf(env, url.searchParams.get("visit") || undefined), checkDate(url.searchParams.get("date"))));
         case "POST /api/consider": return json(await consider(env, await readBody(request), now));
         case "POST /api/commit": return json(await commit(env, await readBody(request), now, url.origin));
+        case "GET /api/offer": return json(answer(await findOffer(env, url.searchParams.get("id"))));
         case "GET /api/inbox":
           checkOwner(request, env);
           return json(await inbox(env, visitOf(env, url.searchParams.get("visit") || undefined)));

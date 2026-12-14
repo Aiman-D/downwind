@@ -13,14 +13,9 @@
 //   }
 // }
 
-const HOUR = 3_600_000;
+import { clock } from "../template/words.js";
 
-/** 14 as "2 pm". */
-export function clock(hour) {
-  if (hour === 0 || hour === 24) return "midnight";
-  if (hour === 12) return "noon";
-  return hour < 12 ? `${hour} am` : `${hour - 12} pm`;
-}
+const HOUR = 3_600_000;
 
 const lower = (label) => label.charAt(0).toLowerCase() + label.slice(1);
 

@@ -26,3 +26,10 @@ CREATE TABLE IF NOT EXISTS promises (
   created INTEGER NOT NULL
 );
 CREATE UNIQUE INDEX IF NOT EXISTS one_promise ON promises (site, visit, date, job);
+-- How many model calls each visitor made today. `who` is a code that changes daily.
+CREATE TABLE IF NOT EXISTS usage (
+  day TEXT NOT NULL,
+  who TEXT NOT NULL,
+  n INTEGER NOT NULL,
+  PRIMARY KEY (day, who)
+);
