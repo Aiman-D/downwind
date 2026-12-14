@@ -1,0 +1,49 @@
+{
+  "site": "tern-tower",
+  "name": "Tern Tower",
+  "what": "Building site",
+  "fictional": true,
+  "about": "Twenty-two storeys going up on the corner of Creek Road. We're still digging out the basement.",
+  "contact": "Site manager",
+  "utcOffset": 5.5,
+  "width": 90,
+  "open": [
+    7,
+    19
+  ],
+  "closed": [
+    0
+  ],
+  "theme": {
+    "main": "#1F5C5B",
+    "deep": "#123B3B",
+    "accent": "#F2B33D",
+    "paper": "#EEF3F0"
+  },
+  "art": "tower",
+  "jobs": [
+    {
+      "id": "dig",
+      "label": "Basement digging",
+      "kind": "earthworks",
+      "size": 1.5,
+      "start": 8,
+      "end": 12,
+      "can": [
+        "shift",
+        "damp"
+      ]
+    },
+    {
+      "id": "frame",
+      "label": "Frame and blockwork",
+      "kind": "building",
+      "size": 1.5,
+      "start": 14,
+      "end": 18,
+      "can": [
+        "damp"
+      ]
+    }
+  ]
+}

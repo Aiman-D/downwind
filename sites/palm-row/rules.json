@@ -1,0 +1,20 @@
+{
+  "noticeHours": 10,
+  "jobs": {
+    "demolish": {
+      "shift": {
+        "earliest": 8,
+        "latest": 10
+      },
+      "damp": "yes",
+      "note": "The rubble lorries come at one o'clock."
+    },
+    "sort": {
+      "shift": {
+        "earliest": 14,
+        "latest": 16
+      },
+      "damp": "yes"
+    }
+  }
+}

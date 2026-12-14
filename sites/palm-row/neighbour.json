@@ -1,0 +1,50 @@
+{
+  "site": "palm-row",
+  "name": "Palm Row Redevelopment",
+  "what": "Housing society being rebuilt",
+  "fictional": true,
+  "about": "Forty families are getting new homes here. First the old blocks have to come down.",
+  "contact": "Society secretary",
+  "utcOffset": 5.5,
+  "width": 60,
+  "open": [
+    8,
+    18
+  ],
+  "closed": [
+    0
+  ],
+  "theme": {
+    "main": "#4C5A8A",
+    "deep": "#2B345A",
+    "accent": "#F08A7B",
+    "paper": "#F1F1F7"
+  },
+  "art": "homes",
+  "jobs": [
+    {
+      "id": "demolish",
+      "label": "Breaking up old walls",
+      "kind": "earthworks",
+      "size": 0.6,
+      "start": 9,
+      "end": 12,
+      "can": [
+        "shift",
+        "damp"
+      ]
+    },
+    {
+      "id": "sort",
+      "label": "Sorting rubble",
+      "kind": "building",
+      "size": 0.6,
+      "start": 15,
+      "end": 17,
+      "can": [
+        "shift",
+        "damp"
+      ]
+    }
+  ]
+}

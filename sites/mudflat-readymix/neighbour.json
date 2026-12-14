@@ -1,0 +1,48 @@
+{
+  "site": "mudflat-readymix",
+  "name": "Mudflat Ready-Mix",
+  "what": "Concrete plant",
+  "fictional": true,
+  "about": "Concrete for half the building sites on this side of the creek. The afternoon pours are our busy time.",
+  "contact": "Shift manager",
+  "utcOffset": 5.5,
+  "width": 40,
+  "open": [
+    6,
+    22
+  ],
+  "closed": [
+    0
+  ],
+  "theme": {
+    "main": "#7A4B2B",
+    "deep": "#46291A",
+    "accent": "#E8A15C",
+    "paper": "#F6F0E8"
+  },
+  "art": "plant",
+  "jobs": [
+    {
+      "id": "early-load",
+      "label": "Morning truck loading",
+      "kind": "batching",
+      "size": 12,
+      "start": 6,
+      "end": 8,
+      "can": [
+        "damp"
+      ]
+    },
+    {
+      "id": "pour-load",
+      "label": "Afternoon truck loading",
+      "kind": "batching",
+      "size": 30,
+      "start": 15,
+      "end": 19,
+      "can": [
+        "damp"
+      ]
+    }
+  ]
+}

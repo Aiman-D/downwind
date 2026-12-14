@@ -1,0 +1,17 @@
+{
+  "noticeHours": 10,
+  "jobs": {
+    "dig": {
+      "shift": {
+        "earliest": 7,
+        "latest": 13,
+        "costPerHour": 6500,
+        "mostCost": 26000
+      },
+      "damp": "yes"
+    },
+    "frame": {
+      "damp": "yes"
+    }
+  }
+}

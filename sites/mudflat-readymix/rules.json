@@ -1,0 +1,12 @@
+{
+  "noticeHours": 4,
+  "jobs": {
+    "early-load": {
+      "damp": "yes"
+    },
+    "pour-load": {
+      "damp": "person",
+      "note": "Once a pour starts, it can't stop."
+    }
+  }
+}
