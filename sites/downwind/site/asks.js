@@ -14,6 +14,11 @@ export class AsksPanel {
   constructor({ root, store, contact, start, usesAi }) {
     Object.assign(this, { root, store, contact, start, usesAi });
     this.waiting = new Map();
+    // One live region outside the panel, which is redrawn on every change, so a screen
+    // reader hears each request's news once, in a few words.
+    this.heard = new Map();
+    this.voice = element("p", { class: "hidden", role: "status" });
+    root.after(this.voice);
     store.addEventListener("change", (event) => event.detail !== "hour" && this.draw());
     this.draw();
   }
@@ -23,9 +28,8 @@ export class AsksPanel {
     return new Promise((resolve) => {
       this.waiting.set(id, resolve);
       this.draw();
-      const card = this.root.querySelector(`[data-neighbour="${CSS.escape(id)}"]`);
-      card?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-      card?.querySelector("h3")?.focus({ preventScroll: true });
+      // Cards asked for together each wait their turn: focus stays on the first one open.
+      if (!document.activeElement?.closest?.(".ask.consent")) this.focusCard(this.root.querySelector(".ask.consent"));
     });
   }
 
@@ -33,12 +37,21 @@ export class AsksPanel {
     const resolve = this.waiting.get(id);
     this.waiting.delete(id);
     resolve?.(yes);
+    // The card redraws once the request moves on. Then go to the next card waiting for an
+    // answer, or stay on this one, so keyboard users aren't dropped at the top of the page.
+    setTimeout(() => this.focusCard(this.root.querySelector(".ask.consent") || this.root.querySelector(`[data-neighbour="${CSS.escape(id)}"]`)));
+  }
+
+  focusCard(card) {
+    card?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    card?.querySelector("h3")?.focus({ preventScroll: true });
   }
 
   draw() {
     const { store } = this;
     const { view } = store;
     const focused = document.activeElement?.closest?.("[data-focus]")?.dataset.focus;
+    const onCard = document.activeElement?.matches?.(".ask h3") ? document.activeElement.closest(".ask").dataset.neighbour : null;
     this.root.hidden = !view.worthAsking && !store.asks.size;
     if (this.root.hidden) return this.root.replaceChildren();
     const started = [...store.asks.values()].some((entry) => !["refused", "declined"].includes(entry.status));
@@ -58,8 +71,32 @@ export class AsksPanel {
       fresh.length ? element("p", { class: "hint" }, `You'll see the exact words before anything is sent. ${this.usesAi() ? "Your agents write them." : "No AI is used."}`) : null,
     ];
     this.root.replaceChildren(...parts.filter(Boolean));
+    this.announce();
     if (focused) this.root.querySelector(`[data-focus="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
+    if (onCard) this.root.querySelector(`[data-neighbour="${CSS.escape(onCard)}"] h3`)?.focus({ preventScroll: true });
     return undefined;
+  }
+
+  announce() {
+    const news = {
+      asking: (name) => `Sent to ${name}. Waiting for their answer.`,
+      offered: (name, entry) => (entry.counter ? `${name} offered something else.` : `${name} said yes. Confirm it in their window.`),
+      waiting: (name) => `${name} passed it to a person to decide.`,
+      confirming: (name) => `Finish in ${name}'s window.`,
+      writing: (name) => `${name} has no agentic site. A message to send them yourself is ready.`,
+      promised: (name) => `${name} has promised the change.`,
+      refused: (name) => `${name} said no.`,
+      declined: (name) => `Nothing was sent to ${name}.`,
+      failed: (name) => `No answer from ${name} yet.`,
+    };
+    const lines = [];
+    for (const [id, entry] of this.store.asks) {
+      if (this.heard.get(id) === entry.status) continue;
+      this.heard.set(id, entry.status);
+      const say = news[entry.status];
+      if (say) lines.push(say(this.store.neighbour(id).name, entry));
+    }
+    if (lines.length) this.voice.textContent = lines.join(" ");
   }
 
   card(id) {

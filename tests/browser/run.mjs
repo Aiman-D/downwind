@@ -118,6 +118,29 @@ async function withoutAi() {
       } finally { await browser.close(); }
     });
 
+    await check("Keyboard only: the map comes before the day, consent cards take turns, and news is spoken", async () => {
+      const { browser, page, problems } = await openDownwind();
+      try {
+        const reached = [];
+        for (let press = 0; press < 8; press += 1) {
+          await page.keyboard.press("Tab");
+          reached.push(await page.evaluate(() => document.activeElement.id || document.activeElement.textContent.trim()));
+        }
+        assert.ok(reached.indexOf("hour") >= 0 && reached.indexOf("hour") < reached.indexOf("saved"), `focus order: ${reached.join(", ")}`);
+        await page.locator('button[data-focus="start"]').focus();
+        await page.keyboard.press("Enter");
+        await page.locator(".ask.consent").nth(1).waitFor();
+        const focused = () => page.evaluate(() => document.activeElement.closest(".ask")?.dataset.neighbour);
+        assert.equal(await focused(), "tern-tower", "the first card should have focus");
+        await page.keyboard.press("Tab");
+        await page.keyboard.press("Enter");
+        await page.waitForFunction(() => document.activeElement.closest(".ask")?.dataset.neighbour === "palm-row");
+        await page.waitForFunction(() => /Tern Tower said yes/.test(document.querySelector("#asks + [role=status]").textContent));
+        assert.equal(await page.locator("#agent-app .ns-input").getAttribute("aria-label"), "Ask Downwind's agents");
+        assert.deepEqual(problems, []);
+      } finally { await browser.close(); }
+    });
+
     await check("Proof page: the profile's seven checks pass live, and nothing reaches the neighbour before consent", async () => {
       const { browser, context, problems } = await openBrowser();
       try {

@@ -7,6 +7,8 @@ export class Agents {
     const base = new URL("./", import.meta.url).href;
     const { boot } = await import("./runtime/index.js");
     const { engine } = await boot("#agent-app", { originUrl: base, sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", base).href });
+    // The runtime's chat box has only a placeholder, which screen readers may not announce.
+    document.querySelector("#agent-app .ns-input")?.setAttribute("aria-label", "Ask Downwind's agents");
     const agents = new Agents(app, engine);
     agents.funded = await fetch(new URL("api/llm/status", base)).then((reply) => reply.json()).then((reply) => reply.available === true).catch(() => false);
     agents.greet();
