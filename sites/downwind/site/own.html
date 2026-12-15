@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Use my place · Downwind</title>
+  <meta name="description" content="Add your own school, clinic or housing society and the dusty sites around it, and see tomorrow's wind.">
+  <meta name="theme-color" content="#E9EEEC">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="own.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 11h17a4.5 4.5 0 1 0-4.5-4.5M3 17h23a3.6 3.6 0 1 1-3.6 3.6M3 23h10a3.4 3.4 0 1 1-3.4 3.4" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>Downwind</a>
+    <nav aria-label="Pages"><a href="own.html" aria-current="page">Use my place</a><a href="kit.html">Make dust? Get a site</a><a href="proof.html">Proof</a></nav>
+  </header>
+
+  <main class="page kit">
+    <section class="lead">
+      <h1>Use your own place.</h1>
+      <p>Add your school, clinic or housing society and the dusty work around it. Downwind uses tomorrow's forecast for where you are to show whose dust will blow your way, and helps you ask them.</p>
+      <p class="hint">What you type stays in this browser. Only your rough location goes to the forecast service, Open-Meteo.</p>
+    </section>
+
+    <form id="own" novalidate>
+      <section aria-labelledby="place-title">
+        <h2 id="place-title">Your place</h2>
+        <div class="fields">
+          <label>Name <input name="name" maxlength="60" required placeholder="Such as Sunrise Primary School"></label>
+          <label>It's a <select name="kind"><option value="school">School</option><option value="clinic">Clinic</option><option value="society">Housing society</option><option value="other">Something else</option></select></label>
+          <label>Latitude <input name="lat" inputmode="decimal" required placeholder="19.03"></label>
+          <label>Longitude <input name="lon" inputmode="decimal" required placeholder="73.03"></label>
+        </div>
+        <div class="row"><button type="button" id="here">Use where I am</button><span id="here-status" role="status" class="hint"></span></div>
+      </section>
+
+      <section aria-labelledby="neighbours-title">
+        <h2 id="neighbours-title">Dusty work nearby</h2>
+        <p>Say which way each one is from you and how far. If one has a Downwind-ready site, add its address and read its day from there.</p>
+        <div id="neighbours"></div>
+        <button type="button" id="add-neighbour" class="quiet">Add a neighbour</button>
+      </section>
+
+      <section>
+        <ul id="problems" class="problem" role="status"></ul>
+        <div class="row"><button type="submit" class="main">See tomorrow</button><button type="button" id="forget" class="quiet">Forget my place</button></div>
+      </section>
+    </form>
+  </main>
+</body>
+</html>
