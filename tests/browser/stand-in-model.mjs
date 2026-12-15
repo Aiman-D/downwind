@@ -18,9 +18,20 @@ export function startStandIn(port = 8409) {
   const server = createServer(async (incoming, outgoing) => {
     let body = "";
     for await (const part of incoming) body += part;
-    const request = JSON.parse(body || "{}");
-    heard.push(request);
-    outgoing.writeHead(200, { "Content-Type": "text/event-stream" });
+    // Like a real provider: a model list, CORS for a visitor's browser, and a polite 400.
+    const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*", "Access-Control-Allow-Methods": "GET, POST, OPTIONS" };
+    if (incoming.method === "OPTIONS") return outgoing.writeHead(204, cors).end();
+    if (incoming.method === "GET" && incoming.url.endsWith("/models")) {
+      return outgoing.writeHead(200, { ...cors, "Content-Type": "application/json" }).end(JSON.stringify({ object: "list", data: [{ id: "stand-in", object: "model" }] }));
+    }
+    if (incoming.method === "GET") return outgoing.writeHead(404, cors).end();
+    let request;
+    try { request = JSON.parse(body || "{}"); } catch { request = {}; }
+    if (!Array.isArray(request.messages) || !request.messages.length) {
+      return outgoing.writeHead(400, { ...cors, "Content-Type": "application/json" }).end(JSON.stringify({ error: { message: "messages is required" } }));
+    }
+    heard.push({ ...request, authorization: incoming.headers.authorization || "" });
+    outgoing.writeHead(200, { ...cors, "Content-Type": "text/event-stream" });
     outgoing.end(stream(decide(request, { leak: true })));
   });
   return new Promise((resolve) => server.listen(port, "127.0.0.1", () => resolve({ url: `http://127.0.0.1:${port}/v1`, close: () => new Promise((done) => server.close(done)) })));

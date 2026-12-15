@@ -237,6 +237,67 @@ async function ownPlace() {
   } finally { kit.close(); await browser.close(); await sites.close(); }
 }
 
+/** The deployment judges see: no model of the site's own, so each visitor brings a key. */
+async function ownKey() {
+  const build = (env) => execFileSync(process.execPath, ["scripts/build.mjs"], { env: { ...process.env, ...env }, stdio: "ignore" });
+  build({ SITE_MODEL: "off" });
+  const model = await startStandIn();
+  const sites = await startSites({ all, extra: { LLM_BASE_URL: undefined } });
+  try {
+    await check("Own key: the settings ask for one, the agents use it, and it goes only to the visitor's provider", async () => {
+      const KEY = "sk-visitor-check-7f3a";
+      const { browser, context, page, problems } = await openDownwind();
+      const carried = new Set();
+      const missing = [];
+      context.on("requestfinished", async (request) => { if ((await request.response())?.status() === 404) missing.push(request.url()); });
+      context.on("request", (request) => { if ((JSON.stringify(request.headers()) + (request.postData() || "")).includes(KEY)) carried.add(new URL(request.url()).origin); });
+      try {
+        assert.match(await page.locator("#agents-status").innerText(), /No AI is switched on here/);
+        const router = await fetch(`${all.downwind}/agent-manifest.json`).then((reply) => reply.json()).then((manifest) => manifest.llm_router);
+        assert.equal(router.publisher_funded, undefined, `the build still offers the site's model: ${JSON.stringify(router)}`);
+        await page.evaluate(() => document.querySelectorAll("#agent-app details").forEach((details) => { details.open = true; }));
+        const settings = page.locator("#agent-app details", { has: page.locator("summary", { hasText: "AI model settings" }) });
+        assert.match(await settings.innerText(), /In use: no key yet/);
+        await page.getByRole("textbox", { name: "API key" }).fill(KEY);
+        await page.getByRole("textbox", { name: "Provider URL (optional)" }).fill(model.url);
+        await page.getByRole("combobox", { name: "Model (optional)" }).fill("stand-in");
+        await page.getByRole("button", { name: "Save and start" }).click();
+        await page.waitForFunction(() => /Tell me when people will be outdoors/.test(document.querySelector("#ns-msgs .ns-msg.bot")?.textContent));
+        const before = heard.length;
+        await page.locator('button[data-focus="start"]').click();
+        await agreeToAll(page, ["tern-tower", "palm-row"]);
+        await page.locator('.ask[data-neighbour="tern-tower"] button', { hasText: "Confirm with" }).waitFor({ timeout: 20_000 });
+        assert.ok(heard.length > before, "the agents didn't use the visitor's model");
+        assert.ok(heard.slice(before).every((request) => request.authorization === `Bearer ${KEY}`));
+        assert.deepEqual([...carried], [new URL(model.url).origin], "the key went somewhere other than the visitor's provider");
+        // The runtime asks a new provider for agent-manifest.json, to see if it is a demo
+        // router. A real provider answers 404 too, and the browser logs it.
+        assert.deepEqual(problems.filter((problem) => !/Failed to load resource: .* 404/.test(problem)), []);
+        assert.deepEqual(missing, [`${model.url.replace(/\/v1$/, "")}/agent-manifest.json`]);
+      } finally { await browser.close(); }
+    });
+
+    await check("Own key: with no model of the site's own, the Proof page still passes all seven checks", async () => {
+      const { browser, context, problems } = await openBrowser();
+      try {
+        const page = await context.newPage();
+        await page.goto(`${all.downwind}/proof.html`);
+        await page.locator("#run").click();
+        await page.locator("#card:not([hidden])").waitFor({ timeout: 30_000 });
+        await page.locator("#card-yes").click();
+        await page.waitForFunction(() => /passed|failed|couldn't/.test(document.querySelector("#summary").textContent), null, { timeout: 90_000 });
+        const said = await page.locator("#summary").innerText();
+        assert.equal(said, "All 7 checks passed.", `${said} ${await page.locator(".check-item.failed, .check-item.note").allInnerTexts()}`);
+        assert.deepEqual(problems, []);
+      } finally { await browser.close(); }
+    });
+  } finally {
+    await sites.close();
+    await model.close();
+    build({});
+  }
+}
+
 async function withAi() {
   const model = await startStandIn();
   const sites = await startSites({ all, extra: { LLM_BASE_URL: model.url, LLM_MODEL: "stand-in", LLM_API_KEY: "test" } });
@@ -310,6 +371,7 @@ async function withAi() {
 buildAll(all);
 await withoutAi();
 await ownPlace();
+await ownKey();
 await withAi();
 console.log(results.join("\n"));
 process.exitCode = results.some((line) => line.startsWith("FAIL")) ? 1 : 0;
