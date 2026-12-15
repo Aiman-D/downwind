@@ -18,7 +18,7 @@ const at = (id) => document.getElementById(id);
 
 const CHECKS = [
   ["publish", "Publishes a network of agents, and a manifest", "Downwind's manifest and its network of three agents load from this site with the open headers other sites need, and the runtime finds nothing wrong with them."],
-  ["router", "Runs on the site's own model, or on yours", "The site pays for a default model, within limits. A visitor can use their own key instead, and it goes only to the provider they choose."],
+  ["router", "Runs on your own key, or with no AI at all", "Bring your own key and it goes only to the provider you choose. Without one, every part of Downwind still works with fixed wording. A site may also offer a model it pays for, within limits."],
   ["internal", "One agent calls another, and a grounded capability", "The day desk hands the notice to the notice writer, which reads the real day from this page and writes it back. The page refuses a notice with a number that isn't in the facts."],
   ["remote", "Loads a neighbour's exact network after you approve, and runs it here", "Nothing is fetched from Tern Tower until you say yes. Then Downwind loads the network it named, from Tern Tower's own site, and runs it in this browser."],
   ["boundary", "The neighbour never gets your key and can't choose the model", "Tern Tower's manifest names a model route of its own. Its agents still run on the route this page chose, and nothing goes to Tern Tower's."],
@@ -165,15 +165,20 @@ class Proof {
     const { manifest } = this.engine.top;
     const declared = manifest.llm_router;
     const top = this.routers.find((one) => one.isTop);
-    const withKey = selectTopRouter(manifest, declared.byok_router, "a-visitor-key");
+    const withKey = selectTopRouter(manifest, "", "a-visitor-key");
+    if (top.key || withKey.baseUrl !== declared.byok_router) throw new Error("The routes are not what the manifest says.");
     const evidence = [
-      ["Default route", `${declared.base_url}, paid for by the site${declared.publisher_funded ? "" : " (not marked as paid for)"}`],
-      ["This page ran on", `${top.used}, ${top.key ? "with a key" : "with no key from you"}`],
-      ["With your own key", `${withKey.baseUrl}. The site's own route never receives a key.`],
+      ["With your own key", `${withKey.baseUrl}, or any provider you pick in AI model settings. The key stays in your browser and goes only there.`],
     ];
-    if (top.used !== declared.base_url || withKey.baseUrl === declared.base_url || top.key) throw new Error("The routes are not what the manifest says.");
+    if (!declared.publisher_funded) {
+      return { evidence: [...evidence,
+        ["Without a key", "This site offers no model of its own. Every part of Downwind still works, with fixed wording, and the settings ask for a key before any AI is used."],
+        ["These checks ran on", "the scripted model, so they need no key."]] };
+    }
+    evidence.push(["The site's own model", `${declared.base_url}. It never receives a visitor's key.`]);
+    if (top.used !== declared.base_url) throw new Error("This page didn't start on the site's own route.");
     const available = await fetch(new URL("api/llm/status", import.meta.url)).then((reply) => reply.json()).then((reply) => reply.available === true).catch(() => false);
-    if (!available) return { status: "note", evidence: [...evidence, ["Live call", "This site's model is switched off right now, so no live call was made. The checks below use the scripted model."]] };
+    if (!available) return { status: "note", evidence: [...evidence, ["Live call", "The site's own model is switched off right now. The checks below use the scripted model."]] };
     const llm = new LlmClient({ baseUrl: declared.base_url, apiKey: "", trace: this.engine.trace, mock: false, publisherFunded: true });
     const reply = await llm.chat({ model: this.engine.callerModel(), messages: [{ role: "user", content: "Reply with one word: ready" }], tools: [], origin: new URL(base).host });
     return { evidence: [...evidence, ["Live call", `The site's model answered: "${String(reply.content).slice(0, 60)}"`]] };
@@ -229,13 +234,14 @@ class Proof {
     const peer = this.routers.find((one) => one.network === "tern_tower");
     const top = this.routers.find((one) => one.isTop);
     const toItsRoute = performance.getEntriesByType("resource").filter((entry) => entry.name.startsWith(`${this.ternOrigin}/api/llm`));
-    if (!peer || peer.used !== top.used || peer.used === peer.declared || peer.key || toItsRoute.length) throw new Error(`Tern Tower ran on ${peer?.used}.`);
+    if (!peer || peer.used !== top.used || peer.key || toItsRoute.length) throw new Error(`Tern Tower ran on ${peer?.used}.`);
+    const same = peer.declared === top.used;
     return {
       evidence: [
-        ["Tern Tower's manifest names", peer.declared],
-        ["Its agents ran on", `${peer.used}, the route this page chose`],
-        ["Key sent with them", "None. This route is paid for by the site, and a key you save goes only to the provider you pick."],
-        ["Requests to Tern Tower's model route", "None"],
+        ["Tern Tower's manifest names", `${peer.declared}${same ? ", the same default provider as Downwind's" : ""}`],
+        ["Its agents ran on", `${peer.used}, the route this page chose${same ? "" : ", not Tern Tower's"}`],
+        ["Key sent with them", "None in these checks. A key you save goes only to the provider you pick, for your own agents and the neighbour's alike."],
+        ["Requests to Tern Tower's own model route", "None"],
       ],
     };
   }
