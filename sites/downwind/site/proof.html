@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Proof: the seven checks, run live · Downwind</title>
+  <meta name="description" content="Runs the agentic web profile's seven interoperability checks against Downwind and a neighbour's site, in your browser.">
+  <meta name="theme-color" content="#E9EEEC">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="proof.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 11h17a4.5 4.5 0 1 0-4.5-4.5M3 17h23a3.6 3.6 0 1 1-3.6 3.6M3 23h10a3.4 3.4 0 1 1-3.4 3.4" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>Downwind</a>
+    <nav aria-label="Pages"><a href="own.html">Use my place</a><a href="kit.html">Make dust? Get a site</a><a href="proof.html" aria-current="page">Proof</a></nav>
+  </header>
+
+  <main class="page proof">
+    <section class="lead">
+      <h1>Proof: the seven checks, run live.</h1>
+      <p>The agentic web profile lists seven things every site must do with others. This page does each of them now, in your browser, against Downwind and one of its neighbours, Tern Tower, which lives on another website.</p>
+      <p class="hint">Everything is real: the runtime, both sites, their agent networks, the consent card and the actions. Only the model's choices are scripted, so the checks don't depend on any AI provider. Tern Tower is asked about a demo day of its own, so nothing real changes.</p>
+      <div class="row"><button type="button" id="run" class="main">Run the checks</button><span id="summary" role="status"></span></div>
+    </section>
+
+    <section id="card" class="ask consent" hidden aria-labelledby="card-title">
+      <h2 id="card-title" tabindex="-1">Send this to Tern Tower?</h2>
+      <p id="card-where"></p>
+      <blockquote id="card-words"></blockquote>
+      <p class="hint">Nothing has been fetched from Tern Tower yet. If you say yes, Downwind loads its network from its site and runs it here.</p>
+      <div class="buttons"><button type="button" id="card-yes" class="main">Send it</button><button type="button" id="card-no">Don't send</button></div>
+    </section>
+
+    <ol id="checks" class="checks"></ol>
+  </main>
+</body>
+</html>

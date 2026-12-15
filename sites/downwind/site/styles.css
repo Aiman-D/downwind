@@ -195,3 +195,21 @@ footer { display: grid; gap: .6rem; padding-top: 1.2rem; border-top: 1px solid v
 .scenes legend { font-weight: 600; margin-bottom: .2rem; }
 .steps { display: grid; gap: .5rem; padding-left: 1.3rem; }
 #problems { list-style: none; display: grid; gap: .2rem; }
+
+/* The Proof page */
+.checks { list-style: none; display: grid; gap: 1rem; margin: 2rem 0 0; padding: 0; max-width: 52rem; }
+.check-item { display: grid; gap: .5rem; padding: 1.1rem 1.2rem; border-radius: 12px; background: var(--sheet); }
+.check-head { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; }
+.check-head h2 { font-size: 1.25rem; flex: 1 1 16rem; }
+.check-head .number { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--paper); font-weight: 700; }
+.check-item .status { padding: .1rem .7rem; border-radius: 99px; background: var(--paper); font-weight: 600; font-size: .95rem; }
+.check-item.passed .status, .check-item.note .status { background: var(--leaf); color: #fff; }
+.check-item.passed .number, .check-item.note .number { background: #e0efe6; color: var(--leaf); }
+.check-item.failed .status { background: #9c2b1b; color: #fff; }
+.check-item.running .status { background: var(--you-pale); color: var(--you-deep); }
+.evidence { display: grid; grid-template-columns: minmax(9rem, 14rem) minmax(0, 1fr); gap: .3rem 1rem; margin: .3rem 0 0; font-size: .95rem; }
+.evidence:empty { display: none; }
+.evidence dt { font-weight: 600; }
+.evidence dd { margin: 0; overflow-wrap: anywhere; }
+.proof #card { margin-top: 1.5rem; max-width: 44rem; }
+@media (max-width: 560px) { .evidence { grid-template-columns: 1fr; } .evidence dd { margin-bottom: .4rem; } }

@@ -107,6 +107,26 @@ async function withoutAi() {
         assert.deepEqual(problems, []);
       } finally { await browser.close(); }
     });
+
+    await check("Proof page: the profile's seven checks pass live, and nothing reaches the neighbour before consent", async () => {
+      const { browser, context, problems } = await openBrowser();
+      try {
+        const page = await context.newPage();
+        const neighbour = new URL(all["tern-tower"]).origin;
+        const early = [];
+        page.on("request", (request) => { if (request.url().startsWith(neighbour) && !page.agreed) early.push(request.url()); });
+        await page.goto(`${all.downwind}/proof.html`);
+        await page.locator("#run").click();
+        await page.locator("#card:not([hidden])").waitFor({ timeout: 30_000 });
+        assert.deepEqual(early, [], "the Proof page contacted Tern Tower before consent");
+        page.agreed = true;
+        await page.locator("#card-yes").click();
+        await page.waitForFunction(() => /passed|failed|couldn't/.test(document.querySelector("#summary").textContent), null, { timeout: 90_000 });
+        assert.match(await page.locator("#summary").innerText(), /^All 7 checks passed/);
+        assert.equal(await page.locator(".check-item.failed").count(), 0);
+        assert.deepEqual(problems, []);
+      } finally { await browser.close(); }
+    });
   } finally { await sites.close(); }
 }
 
