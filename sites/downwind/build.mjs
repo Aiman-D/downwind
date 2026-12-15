@@ -5,6 +5,7 @@ import { headersFile } from "../../packages/kit/fill.js";
 import { ROOT, buildNetwork, copyRuntime, copyTemplate } from "../../scripts/build-lib.mjs";
 import { changeRuntime } from "../../scripts/runtime-changes.mjs";
 import { NEIGHBOURS } from "../../scripts/sites.mjs";
+import { kitBundle } from "./kit-bundle.mjs";
 
 const networkOf = (site) => site.replace(/-/g, "_");
 
@@ -33,6 +34,9 @@ export function buildDownwind(all, connect) {
   cpSync(path.join(ROOT, "packages/dustline"), path.join(out, "dustline"), { recursive: true, filter: (from) => !from.endsWith(".test.mjs") });
   cpSync(path.join(ROOT, "packages/kit/template/words.js"), path.join(out, "words.js"));
   writeFileSync(path.join(out, "data/neighbours.json"), JSON.stringify(directory(all), null, 1));
+  mkdirSync(path.join(out, "kit"), { recursive: true });
+  writeFileSync(path.join(out, "kit/bundle.json"), JSON.stringify(kitBundle(all.downwind)));
+  cpSync(path.join(ROOT, "packages/kit/fill.js"), path.join(out, "kit/fill.js"));
   copyRuntime(out);
   changeRuntime(path.join(out, "runtime"));
   writeFileSync(path.join(out, "_headers"), headersFile({ network: "downwind", connect }));

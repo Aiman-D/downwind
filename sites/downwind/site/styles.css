@@ -176,3 +176,19 @@ footer { display: grid; gap: .6rem; padding-top: 1.2rem; border-top: 1px solid v
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* The kit */
+.kit .fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: .9rem 1.2rem; align-items: end; }
+.kit .fields > label:not(.check) { display: grid; gap: .3rem; font-weight: 600; }
+.kit .fields input:not([type="checkbox"], [type="radio"], [type="color"]), .kit .fields select, .kit .fields textarea { width: 100%; font-weight: 400; }
+.kit .fields input[type="color"] { width: 100%; height: 44px; padding: 2px; border: 1.5px solid var(--quiet); border-radius: 8px; background: var(--sheet); }
+.kit .wide { grid-column: 1 / -1; }
+.kit .job { display: grid; gap: 1rem; margin: 0 0 1.2rem; padding: 1.1rem; border-radius: 12px; background: var(--sheet); }
+.kit .job legend { float: left; font-weight: 700; font-size: 1.15rem; }
+.kit .job > button { justify-self: start; }
+.kit .private-part { padding: .9rem; border-radius: 10px; background: var(--paper); }
+.private { display: inline-block; padding: 0 .45rem; border-radius: 99px; background: var(--ink); color: #fff; font-size: .875rem; font-weight: 600; }
+.scenes { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; margin-top: .6rem; }
+.scenes legend { font-weight: 600; margin-bottom: .2rem; }
+.steps { display: grid; gap: .5rem; padding-left: 1.3rem; }
+#problems { list-style: none; display: grid; gap: .2rem; }

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Make dust? Get your own agentic site · Downwind</title>
+  <meta name="description" content="Fill in one form and download a ready-to-host website whose agent answers your neighbours' requests about dust, within limits only you can see.">
+  <meta name="theme-color" content="#E9EEEC">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="kit.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 11h17a4.5 4.5 0 1 0-4.5-4.5M3 17h23a3.6 3.6 0 1 1-3.6 3.6M3 23h10a3.4 3.4 0 1 1-3.4 3.4" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>Downwind</a>
+    <nav aria-label="Pages"><a href="own.html">Use my place</a><a href="kit.html" aria-current="page">Make dust? Get a site</a><a href="proof.html">Proof</a></nav>
+  </header>
+
+  <main class="page kit">
+    <section class="lead">
+      <h1>Make dust? Get a site that talks to your neighbours.</h1>
+      <p>A school or clinic near you can ask your site's agent whether a dusty job could start later or be damped down. It answers from limits that only you can see. Nothing changes until someone confirms in your site's own window, and every promise is signed.</p>
+      <p class="hint">Fill this in, download a folder and put it online for free on Cloudflare. That takes about half an hour, or send the folder to whoever runs your website.</p>
+    </section>
+
+    <form id="kit" novalidate>
+      <section aria-labelledby="about-title">
+        <h2 id="about-title">About your site</h2>
+        <div class="fields">
+          <label>Name <input name="name" maxlength="60" required value="Creekside Builders"></label>
+          <label>What you do <input name="what" maxlength="60" required value="Building site"></label>
+          <label class="wide">A line for visitors <textarea name="about" maxlength="300" rows="2" required>Six storeys of flats on Station Road. Digging finishes in March.</textarea></label>
+          <label>Who answers requests <input name="contact" maxlength="40" required value="Site manager"></label>
+          <label>Short name for web addresses <input name="site" maxlength="40" required pattern="[a-z0-9][a-z0-9-]*" value="creekside-builders"></label>
+          <label>Width of the site, in metres <input name="width" type="number" min="0" max="2000" step="5" value="80"></label>
+          <label>Your colour <input name="main" type="color" value="#1f5c5b"></label>
+          <label>Open from <select name="open"></select></label>
+          <label>Until <select name="close"></select></label>
+          <label>Time zone <select name="utcOffset"></select></label>
+          <label>Notice you need, in hours <input name="noticeHours" type="number" min="0" max="72" value="12"></label>
+        </div>
+        <fieldset class="scenes"><legend>Picture</legend></fieldset>
+      </section>
+
+      <section aria-labelledby="jobs-title">
+        <h2 id="jobs-title">Your dusty jobs</h2>
+        <p>Everything here is public except the limits marked <span class="private">private</span>. Those stay on your server.</p>
+        <div id="jobs"></div>
+        <button type="button" id="add-job" class="quiet">Add a job</button>
+      </section>
+
+      <section aria-labelledby="get-title">
+        <h2 id="get-title">Get your site</h2>
+        <ul id="problems" class="problem" role="status"></ul>
+        <div class="row"><button type="submit" class="main" id="download">Download your site</button><span id="made" role="status"></span></div>
+        <p class="hint">Made in your browser. Nothing you type here is sent anywhere.</p>
+      </section>
+    </form>
+
+    <section aria-labelledby="next-title">
+      <h2 id="next-title">Then put it online</h2>
+      <ol class="steps">
+        <li>Unzip the folder. You need <a href="https://nodejs.org/">Node.js</a> and a free Cloudflare account.</li>
+        <li>Follow the steps in its README: sign in, make the database and your signing key, choose an inbox code, and publish.</li>
+        <li>Tell the schools, clinics and housing societies near you your site's address. In Downwind they add it under "Use my place".</li>
+      </ol>
+      <p class="hint">Your site is built on the open <a href="https://github.com/cognizant-ai-labs/agentic-web">agentic web runtime</a>, so any agentic site can read its manifest and talk to its agent.</p>
+    </section>
+  </main>
+</body>
+</html>
