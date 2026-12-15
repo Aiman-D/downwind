@@ -175,7 +175,7 @@ class Proof {
     const available = await fetch(new URL("api/llm/status", import.meta.url)).then((reply) => reply.json()).then((reply) => reply.available === true).catch(() => false);
     if (!available) return { status: "note", evidence: [...evidence, ["Live call", "This site's model is switched off right now, so no live call was made. The checks below use the scripted model."]] };
     const llm = new LlmClient({ baseUrl: declared.base_url, apiKey: "", trace: this.engine.trace, mock: false, publisherFunded: true });
-    const reply = await llm.chat({ model: this.engine.topModel?.() || "alibaba/qwen3.8-flash", messages: [{ role: "user", content: "Reply with one word: ready" }], tools: [], origin: new URL(base).host });
+    const reply = await llm.chat({ model: this.engine.callerModel(), messages: [{ role: "user", content: "Reply with one word: ready" }], tools: [], origin: new URL(base).host });
     return { evidence: [...evidence, ["Live call", `The site's model answered: "${String(reply.content).slice(0, 60)}"`]] };
   }
 

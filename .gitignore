@@ -9,3 +9,4 @@ dist/
 test-results/
 .dev/
 .claude/
+deploy/*.wrangler.jsonc
