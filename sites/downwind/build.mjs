@@ -20,14 +20,14 @@ function directory(all) {
   });
 }
 
-export function buildDownwind(all, connect) {
+export function buildDownwind(all, connect, { paysForAi = true } = {}) {
   const out = path.join(ROOT, "dist/downwind");
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
   const [tern, mudflat, palm] = NEIGHBOURS.map((site) => all[site]);
   const byok = "https://api.otari.ai/api/v1";
   copyTemplate(path.join(ROOT, "sites/downwind/site"), out, {
-    MODEL: "alibaba/qwen3.8-flash", ROUTER: { base_url: `${all.downwind}/api/llm/v1`, publisher_funded: true, mock: false, byok_router: byok },
+    MODEL: "alibaba/qwen3.8-flash", ROUTER: paysForAi ? { base_url: `${all.downwind}/api/llm/v1`, publisher_funded: true, mock: false, byok_router: byok } : { base_url: byok, mock: false, byok_router: byok },
     TERN: `${tern}/tern_tower`, MUDFLAT: `${mudflat}/mudflat_readymix`, PALM: `${palm}/palm_row`,
     TERNORIGIN: tern, MUDFLATORIGIN: mudflat, PALMORIGIN: palm,
   });

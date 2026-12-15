@@ -36,11 +36,12 @@ Then check that every site can call the others, the way a browser would:
 ORIGINS='{"downwind":"https://downwind.example.workers.dev","tern-tower":"https://tern-tower.example.workers.dev","mudflat-readymix":"https://mudflat-readymix.example.workers.dev","palm-row":"https://palm-row.example.workers.dev"}' npm run check
 ```
 
-## The model Downwind pays for (optional)
+## The model Downwind pays for (optional, off by default)
 
-Without it, every part of Downwind still works with fixed wording, and visitors can use
-their own key. To switch it on, choose an OpenAI-compatible provider and model, deploy
-with them set, then add the provider's key as a secret:
+The challenge expects visitors to bring their own key, and Downwind works fully without
+any AI, so leave this off unless you want to pay for visitors' requests. To switch it on,
+choose an OpenAI-compatible provider and model, deploy with them set, then add the
+provider's key as a secret:
 
 ```bash
 LLM_BASE_URL=https://provider.example/v1 LLM_MODEL=some/model node scripts/deploy.mjs example

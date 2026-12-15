@@ -26,7 +26,10 @@ const ORIGINS = Object.fromEntries(SITES.map((site) => [site, `https://${site}.$
 const wrangler = (args, options = {}) => execFileSync(path.join(ROOT, "node_modules/.bin/wrangler"), args, { cwd: ROOT, encoding: "utf8", ...options });
 
 console.log("Building for", Object.values(ORIGINS).join(", "));
-execFileSync(process.execPath, ["scripts/build.mjs"], { cwd: ROOT, stdio: "inherit", env: { ...process.env, ORIGINS: JSON.stringify(ORIGINS) } });
+// Without a model of its own, the manifests ask visitors for their own key.
+const SITE_MODEL = process.env.LLM_BASE_URL && process.env.LLM_MODEL ? "on" : "off";
+console.log(SITE_MODEL === "on" ? `Downwind offers ${process.env.LLM_MODEL}, within limits.` : "No model of the site's own: visitors bring their own key, or use Downwind without AI.");
+execFileSync(process.execPath, ["scripts/build.mjs"], { cwd: ROOT, stdio: "inherit", env: { ...process.env, ORIGINS: JSON.stringify(ORIGINS), SITE_MODEL } });
 
 const databases = dry ? [] : JSON.parse(wrangler(["d1", "list", "--json"]));
 for (const site of SITES) {
