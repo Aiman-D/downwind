@@ -13,10 +13,11 @@ h1, h2, h3, p, ul, fieldset, blockquote { margin: 0; padding: 0; border: 0; }
 h1 { font-size: clamp(2.1rem, 3.5vw, 3.2rem); font-weight: 750; font-stretch: 80%; line-height: 1; letter-spacing: -.012em; text-wrap: balance; }
 h2 { font-size: 1.5rem; font-weight: 700; font-stretch: 88%; line-height: 1.15; }
 h3 { font-size: 1.2rem; font-weight: 700; line-height: 1.2; }
-h3:focus { outline: none; }
+h3:focus, main[tabindex]:focus { outline: none; }
 a { color: inherit; text-underline-offset: .2em; }
 :focus-visible { outline: 3px solid var(--you); outline-offset: 2px; }
 .hidden, .skip:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#agent-app .ns-input { border-color: var(--quiet); }
 .skip:focus { position: fixed; z-index: 9; top: .5rem; left: .5rem; padding: .6rem 1rem; background: var(--sheet); }
 [hidden] { display: none !important; }
 .own .demo-only, html:not(.own) .own-only { display: none !important; }
@@ -43,11 +44,14 @@ input[type="checkbox"], input[type="radio"] { width: 1.2rem; height: 1.2rem; mar
 .top nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; text-decoration: none; }
 .top nav a:hover, .top nav a[aria-current] { text-decoration: underline; }
 
-main { display: grid; grid-template-columns: minmax(23rem, 31rem) minmax(0, 1fr); align-items: start; }
-.story { display: grid; gap: 2.4rem; padding: .8rem clamp(1rem, 2.4vw, 2rem) 2rem; min-width: 0; }
+main { display: grid; grid-template-columns: minmax(23rem, 31rem) minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; }
+/* The source order is headline, map and strip, then the day, so keyboard and screen-reader
+   order match the phone layout. On a wide screen the map sits beside both. */
+main:not(.page) > .lead { grid-column: 1; grid-row: 1; display: grid; gap: .8rem; padding: .8rem clamp(1rem, 2.4vw, 2rem) 0; min-width: 0; }
+.story { grid-column: 1; grid-row: 2; display: grid; gap: 2.4rem; padding: 2.4rem clamp(1rem, 2.4vw, 2rem) 2rem; min-width: 0; }
 .story > section { display: grid; gap: .8rem; min-width: 0; }
 .lead p { font-size: 1.15rem; }
-.sky { position: sticky; top: 4.15rem; height: calc(100vh - 4.15rem); height: calc(100dvh - 4.15rem); display: grid; grid-template-rows: minmax(0, 1fr) auto; padding: 0 clamp(0px, 1vw, 1rem) clamp(0px, 1vw, 1rem) 0; }
+.sky { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 4.15rem; height: calc(100vh - 4.15rem); height: calc(100dvh - 4.15rem); display: grid; grid-template-rows: minmax(0, 1fr) auto; padding: 0 clamp(0px, 1vw, 1rem) clamp(0px, 1vw, 1rem) 0; }
 
 /* The map */
 .map { position: relative; overflow: hidden; border-radius: 14px 14px 0 0; background: #dfe5db; isolation: isolate; }
@@ -161,8 +165,8 @@ footer { display: grid; gap: .6rem; padding-top: 1.2rem; border-top: 1px solid v
   main:not(.page) { display: flex; flex-direction: column; align-items: stretch; }
   .story { display: contents; }
   .story > * { margin: 0 clamp(1rem, 2.4vw, 2rem) 2.2rem; }
-  .story > .lead { order: -2; margin-bottom: 1rem; }
-  .sky { order: -1; position: static; height: auto; grid-template-rows: min(62vw, 460px) auto; padding: 0; margin-bottom: 2.2rem; }
+  main:not(.page) > .lead { padding: .8rem clamp(1rem, 2.4vw, 2rem) 0; margin-bottom: 1rem; }
+  .sky { position: static; height: auto; grid-template-rows: min(62vw, 460px) auto; padding: 0; margin-bottom: 2.2rem; }
   .map { border-radius: 0; } .strip { border-radius: 0; padding-inline: 1rem; }
 }
 @media (max-width: 560px) {

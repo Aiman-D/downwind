@@ -19,12 +19,17 @@
   </header>
 
   <main>
-    <div class="story">
-      <section class="lead" aria-live="polite">
-        <h1 id="headline">Whose dust is blowing your way?</h1>
-        <p id="detail">Working out the wind…</p>
-      </section>
+    <section class="lead" aria-live="polite">
+      <h1 id="headline">Whose dust is blowing your way?</h1>
+      <p id="detail">Working out the wind…</p>
+    </section>
 
+    <div class="sky">
+      <div id="map" class="map"></div>
+      <section id="strip" class="strip" aria-label="The day, hour by hour"></section>
+    </div>
+
+    <div class="story">
       <section aria-labelledby="day-title">
         <h2 id="day-title">Your day</h2>
         <p id="which-day"></p>
@@ -72,11 +77,6 @@
         <p class="own-only">Your place and neighbours are kept in this browser only. Weather from <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0), with background PM10 from the <a href="https://atmosphere.copernicus.eu/">CAMS</a> global forecast. <a href="method.html">How the estimate works</a>.</p>
         <p>For other agents: <a href="agent-manifest.json">manifest</a>, <a href="downwind.network.json">agent network</a>.</p>
       </footer>
-    </div>
-
-    <div class="sky">
-      <div id="map" class="map"></div>
-      <section id="strip" class="strip" aria-label="The day, hour by hour"></section>
     </div>
   </main>
 </body>
