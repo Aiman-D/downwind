@@ -29,3 +29,11 @@ export function element(tag, attributes = {}, ...children) {
   node.append(...children.filter((child) => child !== null && child !== undefined && child !== false));
   return node;
 }
+
+/** A time of day in hours: "11:00" is 11, "8:30" is 8.5, "4 pm" is 16. NaN if it isn't one. */
+export function hoursFrom(text) {
+  const [, hour, minute = "0", half] = /^\s*(\d{1,2})(?::([0-5]\d))?(?::00)?\s*(am|pm)?\s*$/i.exec(text) || [];
+  if (hour === undefined || (half && (hour < 1 || hour > 12)) || hour > 24) return NaN;
+  const hours = half ? (hour % 12) + (half.toLowerCase() === "pm" ? 12 : 0) : Number(hour);
+  return hours + minute / 60 > 24 ? NaN : hours + minute / 60;
+}

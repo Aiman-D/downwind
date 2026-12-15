@@ -2,6 +2,7 @@
 // (site-actions.js) and the bridge (bridge/bridge-actions.js) both register these.
 
 import { Api } from "./api.js";
+import { hoursFrom } from "./words.js";
 
 const DATE = { type: "string", format: "date", description: "The day, as YYYY-MM-DD." };
 
@@ -25,7 +26,7 @@ export async function sharedActions(place) {
     },
     {
       name: "consider_change",
-      description: "Ask whether one job could change that day, and get the site's answer: accept, counter (a different offer), person (someone must decide) or refuse, with an offerId. It agrees to nothing yet. Use change \"shift\" with a new start hour from 0 to 23, or \"damp\" to keep the dust down with water or covers. Asking the same thing again gives the same answer.",
+      description: "Ask whether one job could change that day, and get the site's answer: accept, counter (a different offer), person (someone must decide) or refuse, with an offerId. It agrees to nothing yet. Use change \"shift\" with a new start time, or \"damp\" to keep the dust down with water or covers. Asking the same thing again gives the same answer.",
       effect: "read",
       inputSchema: {
         type: "object", additionalProperties: false, required: ["date", "jobId", "change"],
@@ -33,13 +34,14 @@ export async function sharedActions(place) {
           date: DATE,
           jobId: { type: "string", enum: jobs, description: "The job's id from get_dust_diary." },
           change: { type: "string", enum: ["shift", "damp"], description: "What to ask for." },
-          start: { type: "integer", minimum: 0, maximum: 23, description: "For a shift, the new start hour. 14 is 2 pm." },
+          start: { type: "string", maxLength: 8, description: "For a shift, the new start time on the 24-hour clock and on the hour, such as 14:00." },
         },
       },
       slyData: { reads: ["visit_id"] },
       execute: async (request, context) => {
-        if (request.change === "shift" && request.start === undefined) return { ok: false, reason: "Give the new start hour." };
-        return Api.consider({ ...request, ...given(context) });
+        const start = request.change === "shift" ? hoursFrom(request.start) : undefined;
+        if (request.change === "shift" && !(Number.isInteger(start) && start < 24)) return { ok: false, reason: "Give the new start time on the hour, such as 14:00." };
+        return Api.consider({ ...request, start, ...given(context) });
       },
       ...place("read"),
     },
