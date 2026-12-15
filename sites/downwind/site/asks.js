@@ -76,6 +76,7 @@ export class AsksPanel {
       consent: () => [
         element("p", {}, `Send this to ${neighbour.name}${neighbour.url ? ` (${new URL(neighbour.url).host})` : ""}?`),
         element("blockquote", {}, entry.text),
+        entry.swapped ? element("p", { class: "hint" }, `We replaced your agent's wording. ${entry.swapped}`) : null,
         element("p", { class: "hint" }, "That's all they get. Your name, your plans and who'll be there stay here."),
         buttons(button("Send it", () => this.choose(id, true), true), button("Don't send", () => this.choose(id, false))),
       ],

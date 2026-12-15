@@ -48,6 +48,6 @@
     "version": 1,
     "module": "./site-actions.js",
     "bridge": "./bridge/action-bridge.html",
-    "agentTools": ["get_day", "set_day", "get_ask_list", "get_notice_facts", "set_notice"]
+    "agentTools": ["get_day", "set_day", "get_notice_facts", "set_notice"]
   }
 }

@@ -2,10 +2,12 @@
 // vendor/ stays exactly as published. Each one names the text it replaces and fails loudly
 // if that text ever moves.
 //
-// 1. The wind draws the links. engine.peerGate(url) can say why a partner is closed right
-//    now. A closed partner is never offered to a model, and a call to one is refused.
-// 2. The page can stop a message. engine.onConsent may return "blocked" when a check finds
-//    something private in it. The agent hears that the page stopped it, not the visitor.
+// 1. The wind draws the links. engine.peerGate(url) may return {closed: "why"}. A closed
+//    partner is never offered to a model, and a call to one is refused. For an open partner
+//    it may return {words}, the request code worked out, which the model sees with the tool.
+// 2. The page has the last word on wording. engine.peerRequest(url, text) returns the text to
+//    show the visitor and then send, so a message that says too much or too little is put
+//    right before anyone is asked to approve it.
 
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -13,17 +15,17 @@ import path from "node:path";
 const CHANGES = {
   "engine.js": [[
     "      requestConsent: (info) => self.requestConsent(info, composition),\n",
-    "      requestConsent: (info) => self.requestConsent(info, composition),\n      peerGate: (ref) => self.peerGate?.(ref) || \"\",\n",
+    "      requestConsent: (info) => self.requestConsent(info, composition),\n      peerGate: (ref) => self.peerGate?.(ref) || {},\n      peerRequest: (ref, text) => self.peerRequest?.(ref, text) ?? text,\n",
   ]],
   "runner.js": [[
     "    } else if (c.kind === \"remote\") {\n",
-    "    } else if (c.kind === \"remote\") {\n      const closed = ctx.peerGate?.(ref);\n      if (closed) {\n        ctx.trace?.note(\"peer_gate\", { parent: parentSpan, origin: ctx.displayOrigin, target: ref, reason: closed });\n        continue;\n      }\n",
+    "    } else if (c.kind === \"remote\") {\n      const { closed, words } = ctx.peerGate?.(ref) || {};\n      if (closed) {\n        ctx.trace?.note(\"peer_gate\", { parent: parentSpan, origin: ctx.displayOrigin, target: ref, reason: closed });\n        continue;\n      }\n",
+  ], [
+    "{ description: `Hand off to the ${label} network. Provide a natural-language request.` }",
+    "{ description: `Hand off to the ${label} network. ${words ? `Send this request: ${words}` : \"Provide a natural-language request.\"}` }",
   ], [
     "  if (entry.kind === \"remote\") {\n    const requestText = argsToText(args);\n    const host = hostOfUrl(entry.url);\n",
-    "  if (entry.kind === \"remote\") {\n    const requestText = argsToText(args);\n    const host = hostOfUrl(entry.url);\n    const closed = ctx.peerGate?.(entry.url);\n    if (closed) {\n      ctx.trace?.note(\"peer_gate\", { parent: parentSpan, origin: ctx.displayOrigin, target: entry.url, reason: closed });\n      return `Skipped ${entry.label || host}: ${closed}. Do not retry it.`;\n    }\n",
-  ], [
-    "      if (decision === \"decline\") {\n        releaseRemoteBudget(ctx.composition, budgetKey);\n",
-    "      if (decision === \"blocked\") {\n        releaseRemoteBudget(ctx.composition, budgetKey);\n        ctx.trace.note(\"consent\", { parent: parentSpan, origin: ctx.displayOrigin, peerOrigin: host, decision: \"blocked\" });\n        return `This page stopped that message to ${host} before it was sent, because it held something the neighbour doesn't need. Nothing was sent.`;\n      }\n      if (decision === \"decline\") {\n        releaseRemoteBudget(ctx.composition, budgetKey);\n",
+    "  if (entry.kind === \"remote\") {\n    const asked = argsToText(args);\n    const requestText = ctx.peerRequest?.(entry.url, asked) ?? asked;\n    const host = hostOfUrl(entry.url);\n    const { closed } = ctx.peerGate?.(entry.url) || {};\n    if (closed) {\n      ctx.trace?.note(\"peer_gate\", { parent: parentSpan, origin: ctx.displayOrigin, target: entry.url, reason: closed });\n      return `Skipped ${entry.label || host}: ${closed}. Do not retry it.`;\n    }\n",
   ]],
 };
 

@@ -1,7 +1,7 @@
 # Downwind's agent network. build_network.mjs turns it into downwind.network.json.
 #
 # day_desk talks to the visitor. neighbour_desk is the only agent that contacts other sites,
-# and it never sees the visitor's message, only a list of requests that code worked out. So
+# and it never sees the visitor's message, only the requests that code worked out. So
 # what a visitor says about their place stays with day_desk.
 {
     "metadata": {
@@ -59,7 +59,7 @@ How to work:
 - When the visitor says when people will be outdoors, call website_set_day, then say who is upwind and what the page suggests.
 - For questions about the day, call website_get_day.
 - If couldMoveYourself lists an activity, suggest that first. Moving your own plan asks nobody for anything.
-- When asked to contact the neighbours, call neighbour_desk once with exactly: Ask the neighbours on the list. Never pass on anything the visitor told you. Afterwards say what each neighbour answered. Offers still need the visitor to press Confirm on the page, so never say anything is settled before its status is promised.
+- When asked to contact the neighbours, call neighbour_desk once with exactly: Ask the neighbours on the list. If the visitor's message names tools after that, keep the names. Never pass on anything else the visitor told you. Afterwards say what each neighbour answered. Offers still need the visitor to press Confirm on the page, so never say anything is settled before its status is promised.
 - For a notice, call notice_writer with the language wanted: en, hi or mr. Then say it's in the notice box to check and edit.
 
 Rules:
@@ -77,7 +77,7 @@ Rules:
                 "parameters": {
                     "type": "object",
                     "properties": {
-                        "request": { "type": "string", "description": "Always: Ask the neighbours on the list." }
+                        "request": { "type": "string", "description": "Always: Ask the neighbours on the list, plus the tool names if given." }
                     },
                     "required": ["request"]
                 }
@@ -90,15 +90,18 @@ Rules:
 You contact neighbours for Downwind. Your answer goes to the day desk, not to the visitor.
 
 How to work:
-- Call website_get_ask_list first. It names the only neighbours you may contact and gives the words to send.
-- The tools are tern_tower, mudflat_readymix and palm_row. Call each one that is on the list once, all in the same step, and none of the others. Use the words from the list. You may make them warmer, but keep the date, job id, change and hours exactly, and add no other facts.
+- This site knows three neighbours: tern_tower, mudflat_readymix and palm_row. You only have tools for those who are upwind today.
+- Call each tool you have, once, with the request given in its description. You may make the request warmer, but keep the date, job id, change and hours exactly, and add no other facts.
+- Never write out a tool call or make up a reply. Make the call, and wait for the answer.
+- If you have no tools, nobody needs asking: say that nobody is upwind when it matters.
+- Only when every reply is back, write your answer.
 - Report each neighbour's answer in one sentence. If one offers something else, say what.
 - Never ask a neighbour to confirm. The visitor does that on the page.
 
 {partner_rules}
 {grounding_rules}
 """,
-            "tools": ["website_get_ask_list", "%%TERN%%", "%%MUDFLAT%%", "%%PALM%%"]
+            "tools": ["%%TERN%%", "%%MUDFLAT%%", "%%PALM%%"]
         },
         {
             "name": "notice_writer",

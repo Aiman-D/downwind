@@ -2,6 +2,7 @@
 // buttons, so the chat and the page can't disagree.
 import { app } from "./app.js";
 import { noticeFacts, noticeProblem } from "./notice.js";
+import { hoursFrom } from "./words.js";
 
 const NOTHING = { type: "object", additionalProperties: false, properties: {} };
 const rounded = (value) => Math.round(value * 10) / 10;
@@ -28,7 +29,7 @@ export function registerActions(actions) {
   });
   actions.register({
     name: "set_day",
-    description: "Set the outdoor activities on this page from what the visitor said. It replaces all of them, so include the ones to keep. Use whole hours from 0 to 24 and round outwards: 8:30 to 10:15 is 8 to 11. Set fixed to true unless the visitor says it could move. Do not include numbers of people or anything about health.",
+    description: "Set the outdoor activities on this page from what the visitor said. It replaces all of them, so include the ones to keep. Use the 24-hour clock. The page rounds times out to whole hours. Set fixed to true unless the visitor says it could move. Do not include numbers of people or anything about health.",
     effect: "write",
     inputSchema: {
       type: "object", additionalProperties: false, required: ["activities"],
@@ -39,24 +40,14 @@ export function registerActions(actions) {
             type: "object", additionalProperties: false, required: ["label", "start", "end"],
             properties: {
               label: { type: "string", minLength: 1, maxLength: 40, description: "A short name, such as Sports day." },
-              start: { type: "integer", minimum: 0, maximum: 23 }, end: { type: "integer", minimum: 1, maximum: 24 },
+              start: { type: "string", maxLength: 8, description: "Such as 08:30." }, end: { type: "string", maxLength: 8, description: "Such as 16:00." },
               fixed: { type: "boolean", description: "True when it can't move." },
             },
           },
         },
       },
     },
-    execute: ({ activities }) => app.setActivities(activities.map((one) => ({ ...one, fixed: one.fixed !== false }))),
-  });
-  actions.register({
-    name: "get_ask_list",
-    description: "Read the requests to make, worked out from the wind: for each neighbour, its tool name and the exact words to send. Only these neighbours may be contacted today. Call it first.",
-    effect: "read",
-    inputSchema: NOTHING,
-    execute: () => ({
-      requests: app.openAsks().map((ask) => ({ tool: ask.neighbour.replace(/-/g, "_"), words: app.contact.words(ask) })),
-      note: "Nobody else is upwind at the hours that matter, so nobody else may be contacted.",
-    }),
+    execute: ({ activities }) => app.setActivities(activities.map((one) => ({ ...one, start: Math.floor(hoursFrom(one.start)), end: Math.ceil(hoursFrom(one.end)), fixed: one.fixed !== false }))),
   });
   actions.register({
     name: "get_notice_facts",

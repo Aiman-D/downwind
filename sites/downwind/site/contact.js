@@ -19,7 +19,7 @@ export class Contact {
   /** The request a neighbour needs, and nothing else. */
   request(ask) {
     const { date } = this.store.day;
-    return { date, jobId: ask.jobId, change: ask.change, ...(ask.change === "shift" ? { start: ask.start } : {}) };
+    return { date, jobId: ask.jobId, change: ask.change, ...(ask.change === "shift" ? { start: `${String(ask.start).padStart(2, "0")}:00` } : {}) };
   }
 
   /** What the outgoing check needs to know about one ask. */
@@ -83,7 +83,7 @@ export class Contact {
     const id = ask.neighbour;
     if (result?.ok !== true) return store.updateAsk(id, { ask, status: "failed", note: result?.reason || "They sent an answer that couldn't be read." });
     const wanted = this.request(ask), { asked, offer, verdict } = result;
-    const same = result.date === wanted.date && asked?.jobId === wanted.jobId && asked.change === wanted.change && (wanted.change === "damp" || asked.start === wanted.start);
+    const same = result.date === wanted.date && asked?.jobId === wanted.jobId && asked.change === wanted.change && (wanted.change === "damp" || asked.start === ask.start);
     if (!same) return store.updateAsk(id, { ask, status: "failed", note: "The answer was about a different change, so it was left out." });
     const usable = offer && offer.jobId === ask.jobId && ["shift", "damp"].includes(offer.change) && Number.isInteger(offer.start);
     const status = verdict === "person" ? "waiting" : ["accept", "counter"].includes(verdict) && usable ? "offered" : "refused";

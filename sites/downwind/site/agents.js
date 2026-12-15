@@ -18,8 +18,12 @@ export class Agents {
     this.engine = engine;
     this.keepVisit();
     // Wind draws the links: an agent is never even offered a neighbour who isn't upwind at
-    // the hours that matter, and a call to one is refused.
-    engine.peerGate = (url) => (app.openAsks().some((ask) => this.matches(app.store.neighbour(ask.neighbour), url)) ? "" : "that neighbour isn't on today's list");
+    // the hours that matter, and a call to one is refused. The others come with their words.
+    engine.peerGate = (url) => {
+      const ask = app.openAsks().find((one) => app.store.neighbour(one.neighbour).network === url);
+      return ask ? { words: app.contact.words(ask) } : { closed: "that neighbour isn't on today's list" };
+    };
+    engine.peerRequest = (url, text) => this.wording(url, text);
     engine.onConsent = (info) => this.consent(info);
     this.watchAnswers();
     // Downwind opens a neighbour's window itself, in the visitor's click.
@@ -29,8 +33,6 @@ export class Agents {
       return Promise.reject(new Error("Confirm this from the neighbour's card on the page."));
     });
   }
-
-  matches(neighbour, url) { return Boolean(neighbour?.network) && neighbour.network === url; }
 
   /** The visit id is the only private field, and a new chat must not lose it. */
   keepVisit() {
@@ -54,20 +56,28 @@ export class Agents {
       : "No AI is switched on here, and the page works without it. To chat, add your own key in AI model settings.";
   }
 
-  /** Every message an agent wants to send is checked by code, then shown to the visitor. */
+  /**
+   * Every message an agent wants to send is checked by code first. One that gives something
+   * away, or leaves out what the neighbour needs, is swapped for the plain wording, and the
+   * card says so.
+   */
+  wording(url, text) {
+    const { app } = this;
+    const ask = app.openAsks().find((one) => app.store.neighbour(one.neighbour).network === url);
+    if (!ask) return text;
+    const problem = app.contact.whyBlocked(text, ask);
+    const sent = problem ? app.contact.words(ask) : text;
+    app.store.updateAsk(ask.neighbour, { ask, status: "consent", text: sent, byAgent: true, note: "", swapped: problem });
+    return sent;
+  }
+
+  /** Show the visitor the exact message and wait for their choice. */
   async consent(info) {
     const { app } = this;
-    const { store } = app;
-    const ask = app.openAsks().find((one) => { const { url } = store.neighbour(one.neighbour); return url && new URL(url).host === info.peerOrigin; });
-    if (!ask) return "decline";
-    const problem = app.contact.whyBlocked(info.requestText, ask);
-    if (problem) {
-      store.updateAsk(ask.neighbour, { ask, note: `We stopped the agent's message before it was sent. ${problem}`, status: "failed" });
-      return "blocked";
-    }
-    store.updateAsk(ask.neighbour, { ask, status: "consent", text: info.requestText, byAgent: true, note: "" });
+    const ask = app.openAsks().find((one) => new URL(app.store.neighbour(one.neighbour).url).host === info.peerOrigin);
+    if (!ask || app.store.asks.get(ask.neighbour)?.text !== info.requestText) return "decline";
     const yes = await app.askConsent({ id: ask.neighbour });
-    store.updateAsk(ask.neighbour, { status: yes ? "asking" : "declined" });
+    app.store.updateAsk(ask.neighbour, { status: yes ? "asking" : "declined" });
     return yes ? "allow" : "decline";
   }
 
@@ -94,20 +104,28 @@ export class Agents {
     return answer;
   }
 
-  /** Have the agents ask. Anyone they failed to reach gets a button to ask without AI. */
+  /**
+   * Have the agents ask. A model that skips a neighbour gets another, narrower turn. Anyone
+   * still not reached gets a button to ask without AI.
+   */
   async ask(asks) {
+    const { app } = this;
+    const status = (ask) => app.store.asks.get(ask.neighbour)?.status;
+    const left = () => asks.filter((ask) => !status(ask));
     let trouble = "";
-    try { await this.turn("Ask the neighbours on the list."); }
-    catch (error) { trouble = error.message; }
+    for (let turn = 0; turn < asks.length && left().length && !trouble; turn += 1) {
+      const tools = left().map((ask) => ask.neighbour.replace(/-/g, "_")).join(" and ");
+      try { await this.turn(`Ask the neighbours on the list: ${tools}.`); }
+      catch (error) { trouble = error.message; }
+    }
     for (const ask of asks) {
-      const entry = this.app.store.asks.get(ask.neighbour);
-      if (entry?.status === "consent") this.app.panel.choose(ask.neighbour, false);
-      if (!entry || ["asking", "consent"].includes(entry.status)) {
-        this.app.store.updateAsk(ask.neighbour, { ask, status: "failed", note: trouble || "The agents didn't get an answer this time." });
-      } else if (entry.status !== "failed" && entry.status !== "declined" && entry.byAgent) {
-        const about = await this.app.contact.describe(this.app.store.neighbour(ask.neighbour)).catch(() => null);
-        if (!about) this.app.store.updateAsk(ask.neighbour, { status: "failed", note: "Their site stopped answering." });
+      if (status(ask) === "consent") app.panel.choose(ask.neighbour, false);
+      if (!status(ask) || ["asking", "consent"].includes(status(ask))) {
+        app.store.updateAsk(ask.neighbour, { ask, status: "failed", note: trouble || "The agents didn't get an answer this time." });
       }
+      // The confirm button opens the neighbour's window straight from the click, so learn
+      // where that window is now.
+      else if (status(ask) === "offered") await app.contact.describe(app.store.neighbour(ask.neighbour)).catch(() => null);
     }
   }
 }
