@@ -14,6 +14,16 @@ sites change.
 
 Built for the Open Agentic Web Challenge, on the organisers' Agentic Web runtime.
 
+![Downwind's map: the wind from the north-east carries a building site's dust towards a school's sports day, and a 24-hour strip shows the day's dust.](docs/screenshots/01-the-day.png)
+
+More screenshots: [asking with consent](docs/screenshots/02-ask-with-consent.png),
+[confirming in the neighbour's window](docs/screenshots/03-confirm-in-their-window.png),
+[signed promises](docs/screenshots/04-promised-and-signed.png),
+[the notice in Marathi](docs/screenshots/05-notice-in-marathi.png),
+[the Proof page](docs/screenshots/06-proof-seven-checks.png),
+[the neighbour kit](docs/screenshots/07-neighbour-kit.png) and
+[on a phone](docs/screenshots/08-phone.png).
+
 ## What it does
 
 1. **Shows the day.** A map with the real wind, and a 24-hour strip of background PM10
@@ -124,7 +134,10 @@ address, within the free plan.
 - Font: Anek by Ek Type, SIL Open Font License (`shared/fonts/OFL.txt`).
 
 Tern Tower, Mudflat Ready-Mix, Palm Row Redevelopment and Khadi Lane School are made up.
-The weather is real.
+The weather is real. The demo neighbours' limits (`sites/*/rules.json`) are in this
+repository so you can run them yourself; they are bundled into each neighbour's server and
+never published with its site. On a site made with the kit they exist only on its owner's
+server.
 
 ## Licence
 
