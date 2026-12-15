@@ -17,6 +17,9 @@ const LOCAL = {
   "palm-row": "http://127.0.0.1:8403",
 };
 
+/** Where a site made with the kit runs in local tests, so Downwind's page may reach it. */
+export const LOCAL_KIT = "http://127.0.0.1:8404";
+
 /** Origins by site: local ones, or the ones in ORIGINS, a JSON object like LOCAL. */
 export function origins(env = process.env) {
   if (!env.ORIGINS) return LOCAL;

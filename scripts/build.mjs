@@ -5,12 +5,12 @@ import { fileURLToPath } from "node:url";
 import { buildDownwind } from "../sites/downwind/build.mjs";
 import { profileProblems, tokensFor } from "../packages/kit/fill.js";
 import { at, buildNeighbourSite } from "./build-lib.mjs";
-import { NEIGHBOURS, origins } from "./sites.mjs";
+import { LOCAL_KIT, NEIGHBOURS, origins } from "./sites.mjs";
 
 const read = (...parts) => readFileSync(at(...parts), "utf8");
 
 /** In local builds, pages may also talk to the other local sites over http. */
-const connect = (all) => (Object.values(all)[0].startsWith("http:") ? `https: ${Object.values(all).join(" ")} http://localhost:11434` : "https:");
+const connect = (all) => (Object.values(all)[0].startsWith("http:") ? `https: ${Object.values(all).join(" ")} ${LOCAL_KIT} http://localhost:11434 http://127.0.0.1:8409` : "https:");
 
 export function buildNeighbour(site, all) {
   const profile = JSON.parse(read("sites", site, "neighbour.json"));

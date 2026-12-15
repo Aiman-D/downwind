@@ -1,9 +1,14 @@
 // Browser checks of all four sites in the installed Chrome: `npm run e2e`.
 // Stop `npm run dev` first, since these use the same ports.
 import assert from "node:assert/strict";
+import { execFileSync, spawn } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { buildAll } from "../../scripts/build.mjs";
 import { startSites } from "../../scripts/dev.mjs";
-import { origins } from "../../scripts/sites.mjs";
+import { LOCAL_KIT, origins } from "../../scripts/sites.mjs";
+import { fakeForecast } from "./forecast.mjs";
 import { openBrowser } from "../browser-lib.mjs";
 import { heard, startStandIn } from "./stand-in-model.mjs";
 
@@ -105,6 +110,80 @@ async function withoutAi() {
   } finally { await sites.close(); }
 }
 
+/** Make a site with the kit page, and run it the way Cloudflare would, on this computer. */
+async function kitSite(context) {
+  const page = await context.newPage();
+  await page.goto(`${all.downwind}/kit.html`);
+  await page.locator('[name="noticeHours"]').fill("0");
+  const [download] = await Promise.all([page.waitForEvent("download"), page.locator("#download").click()]);
+  const folder = mkdtempSync(path.join(os.tmpdir(), "downwind-kit-site-"));
+  await download.saveAs(path.join(folder, "site.zip"));
+  await page.close();
+  execFileSync("unzip", ["-q", "site.zip"], { cwd: folder });
+  const site = path.join(folder, "creekside-builders");
+  const wrangler = path.join(process.cwd(), "node_modules/.bin/wrangler");
+  const key = execFileSync(process.execPath, ["packages/kit/make-key.mjs"], { cwd: site, encoding: "utf8" });
+  writeFileSync(path.join(site, ".dev.vars"), `SIGNING_KEY=${key}\nOWNER_TOKEN=test-code\n`);
+  execFileSync(wrangler, ["d1", "execute", "creekside-builders-diary", "--local", "--file", "packages/kit/server/schema.sql"], { cwd: site, stdio: "ignore" });
+  const { port, hostname } = new URL(LOCAL_KIT);
+  const server = spawn(wrangler, ["dev", "--port", port, "--ip", hostname], { cwd: site, stdio: "ignore" });
+  for (let tries = 0; tries < 120; tries += 1) {
+    if (await fetch(`${LOCAL_KIT}/agent-manifest.json`).then((reply) => reply.ok, () => false)) break;
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  return { close: () => { server.kill(); rmSync(folder, { recursive: true, force: true }); } };
+}
+
+async function ownPlace() {
+  const sites = await startSites({ all, only: ["downwind"], extra: { LLM_BASE_URL: undefined } });
+  const { browser, context, problems } = await openBrowser();
+  const kit = await kitSite(context);
+  try {
+    await check("Kit and own place: a site made with the kit is read, asked and confirmed, and a neighbour without one gets a message", async () => {
+      await fakeForecast(context);
+      const page = await context.newPage();
+      await page.goto(`${all.downwind}/own.html`);
+      await page.locator("[name=name]").fill("Sunrise Primary School");
+      await page.locator("[name=lat]").fill("19.03");
+      await page.locator("[name=lon]").fill("73.03");
+      const first = page.locator("fieldset.job").nth(0);
+      await first.locator("input").first().fill("Creekside");
+      await first.locator("select").first().selectOption({ label: "north-east" });
+      await first.locator("input[type=number]").first().fill("400");
+      await first.locator("input[type=url]").fill(LOCAL_KIT);
+      await first.locator("button", { hasText: "Read their site" }).click();
+      await first.locator("text=Read from their site").waitFor();
+      await page.locator("#add-neighbour").click();
+      const second = page.locator("fieldset.job").nth(1);
+      await second.locator("input").first().fill("Gupta Stone Crushing");
+      await second.locator("select").first().selectOption({ label: "east" });
+      await second.locator("input[type=number]").first().fill("300");
+      await page.locator("button[type=submit]").click();
+      await page.waitForURL(/\?own/);
+      await page.waitForFunction(() => document.documentElement.classList.contains("ready"));
+      await page.locator("input[name=count]").last().check();
+      await page.locator('button[data-focus="start"]').click();
+      const kitCard = page.locator('.ask[data-neighbour="creekside-builders"]');
+      await kitCard.locator("button", { hasText: "Send it" }).click({ timeout: 10_000 })
+        .catch(async () => { throw new Error(`The requests said: ${await page.locator("#asks").innerText()}`); });
+      await kitCard.locator("button", { hasText: "Confirm with" }).waitFor({ timeout: 15_000 });
+      const [window] = await Promise.all([context.waitForEvent("page"), kitCard.locator("button.main").click()]);
+      await window.locator("button", { hasText: "Confirm this change" }).click();
+      await kitCard.locator("text=the signature checks out").waitFor({ timeout: 15_000 });
+      const byHand = page.locator('.ask[data-neighbour="gupta-stone-crushing"]');
+      assert.match(await byHand.locator("textarea").inputValue(), /^Hello from Sunrise Primary School\./);
+      await byHand.locator("button", { hasText: "They agreed" }).click();
+      await byHand.locator("button", { hasText: "Yes" }).click();
+      assert.match(await byHand.innerText(), /You noted that it was kept/);
+      const notice = await page.locator("#notice").inputValue();
+      assert.match(notice, /Creekside Builders will/);
+      assert.match(notice, /Gupta Stone Crushing will/);
+      assert.match(notice, /^Sunrise Primary School, /);
+      assert.deepEqual(problems, []);
+    });
+  } finally { kit.close(); await browser.close(); await sites.close(); }
+}
+
 async function withAi() {
   const model = await startStandIn();
   const sites = await startSites({ all, extra: { LLM_BASE_URL: model.url, LLM_MODEL: "stand-in", LLM_API_KEY: "test" } });
@@ -177,6 +256,7 @@ async function withAi() {
 
 buildAll(all);
 await withoutAi();
+await ownPlace();
 await withAi();
 console.log(results.join("\n"));
 process.exitCode = results.some((line) => line.startsWith("FAIL")) ? 1 : 0;
