@@ -19,6 +19,7 @@ a { color: inherit; text-underline-offset: .2em; }
 .hidden, .skip:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip:focus { position: fixed; z-index: 9; top: .5rem; left: .5rem; padding: .6rem 1rem; background: var(--sheet); }
 [hidden] { display: none !important; }
+.own .demo-only, html:not(.own) .own-only { display: none !important; }
 
 button, select, textarea, input:not([type="range"], [type="checkbox"], [type="radio"]) {
   min-height: 44px; padding: .4rem .8rem; border: 1.5px solid var(--quiet); border-radius: 8px; background: var(--sheet); color: inherit; font: inherit;
@@ -52,6 +53,8 @@ main { display: grid; grid-template-columns: minmax(23rem, 31rem) minmax(0, 1fr)
 .map { position: relative; overflow: hidden; border-radius: 14px 14px 0 0; background: #dfe5db; isolation: isolate; }
 .map > svg, .map > canvas, .light { position: absolute; inset: 0; width: 100%; height: 100%; }
 .light { mix-blend-mode: multiply; transition: background-color .7s; }
+.marker-site { fill: var(--dust-pale); stroke: var(--dust); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.marker-home { fill: var(--you); stroke: #fff; stroke-width: 3px; vector-effect: non-scaling-stroke; }
 .links path { fill: none; stroke: #fff; stroke-linecap: round; opacity: .9; }
 .links .dusty { stroke: var(--you); stroke-dasharray: 1 16; animation: along 1s linear infinite; }
 .links .promised { stroke: var(--leaf); }
@@ -123,7 +126,7 @@ main { display: grid; grid-template-columns: minmax(23rem, 31rem) minmax(0, 1fr)
 .ask { display: grid; gap: .6rem; padding: 1.1rem; border-radius: 12px; background: var(--sheet); }
 .ask .what { font-weight: 600; }
 .ask .what span { font-weight: 400; }
-.ask.consent, .ask.offered, .ask.waiting { box-shadow: 0 0 0 2.5px var(--you); }
+.ask.consent, .ask.offered, .ask.waiting, .ask.writing { box-shadow: 0 0 0 2.5px var(--you); }
 .ask.promised { background: #e0efe6; }
 .verdict { font-size: 1.15rem; font-weight: 700; }
 .promised .verdict { color: var(--leaf); }

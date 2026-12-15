@@ -3,6 +3,10 @@ import { changeWords, clock, element } from "./words.js";
 
 const NUMBERS = ["nobody", "one neighbour", "two neighbours", "three neighbours", "four neighbours", "five neighbours"];
 const amount = (value) => (value < 1 ? "under 1" : `${Math.round(value)}`);
+async function copy(button, text) {
+  try { await navigator.clipboard.writeText(text); button.textContent = "Copied"; }
+  catch { button.textContent = "Select the text and copy it"; }
+}
 const list = (names) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);
 
 export class AsksPanel {
@@ -93,10 +97,18 @@ export class AsksPanel {
         neighbour.fictional ? element("p", { class: "hint" }, `In this demo, that's you. Open their site, answer the request in their inbox, then come back.`) : null,
         buttons(button("Check for an answer", () => contact.checkAgain(id), true), site),
       ],
+      writing: () => [
+        element("p", {}, `${neighbour.name} has no agentic site yet, so send them this yourself. Change it as you like.`),
+        element("textarea", { rows: 6, "aria-label": `Message for ${neighbour.name}`, oninput: (event) => { entry.text = event.target.value; } }, entry.text),
+        buttons(button("Copy the message", (event) => copy(event.target, entry.text)), button("They agreed", () => store.updateAsk(id, { status: "promised", receipt: { promise: { ...ask, id: "" }, byHand: true } }), true), button("They said no", skip)),
+      ],
       promised: () => [
-        element("p", { class: "verdict" }, "Promised, and the signature checks out"),
-        element("p", {}, `${neighbour.name} changed its day. We can't see whether a promise is kept, so look out of the window too.`),
-        element("details", {}, element("summary", {}, "Signed receipt"), element("pre", {}, JSON.stringify(entry.receipt, null, 2))), buttons(site),
+        element("p", { class: "verdict" }, entry.receipt?.byHand ? "They agreed" : "Promised, and the signature checks out"),
+        element("p", {}, entry.receipt?.byHand ? "You noted this yourself, so there's no signed receipt." : `${neighbour.name} changed its day.`, " Downwind can't see whether a promise is kept, so look out of the window too."),
+        entry.receipt?.byHand ? null : element("details", {}, element("summary", {}, "Signed receipt"), element("pre", {}, JSON.stringify(entry.receipt, null, 2))),
+        entry.kept === undefined
+          ? element("div", { class: "buttons" }, element("span", {}, "Afterwards, was it kept?"), button("Yes", () => store.updateAsk(id, { kept: true })), button("No", () => store.updateAsk(id, { kept: false })), site)
+          : element("p", { class: "hint" }, entry.kept ? "You noted that it was kept." : "You noted that it wasn't kept. Next time, ask early or talk to them directly.", " ", element("button", { type: "button", class: "quiet", onclick: () => store.updateAsk(id, { kept: undefined }) }, "Change")),
       ],
       refused: () => [element("p", { class: "verdict" }, entry.skip && entry.offer ? "You turned this down" : "They said no"), says,
         !entry.skip ? buttons(button("Look for another way", skip)) : null],

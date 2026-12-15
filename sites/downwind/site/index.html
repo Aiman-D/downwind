@@ -28,7 +28,8 @@
       <section aria-labelledby="day-title">
         <h2 id="day-title">Your day</h2>
         <p id="which-day"></p>
-        <div class="switch" role="group" aria-label="Which day">
+        <p class="own-only"><a href="own.html">Change your place or neighbours</a></p>
+        <div class="switch demo-only" role="group" aria-label="Which day">
           <button type="button" id="saved" aria-pressed="true">Saved day</button><button type="button" id="live" aria-pressed="false">Tomorrow, live</button>
         </div>
         <p id="day-status" role="status" class="hint"></p>
@@ -67,7 +68,8 @@
 
       <footer>
         <p>Dust levels are rough estimates from a wind model and published averages, to help you choose whom to ask. They aren't readings, and they can't tell you the air is safe.</p>
-        <p>The school and its neighbours are made up. The weather is real: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0), with background PM10 from the <a href="https://atmosphere.copernicus.eu/">CAMS</a> global forecast. <a href="method.html">How the estimate works</a>.</p>
+        <p class="demo-only">The school and its neighbours are made up. The weather is real: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0), with background PM10 from the <a href="https://atmosphere.copernicus.eu/">CAMS</a> global forecast. <a href="method.html">How the estimate works</a>.</p>
+        <p class="own-only">Your place and neighbours are kept in this browser only. Weather from <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0), with background PM10 from the <a href="https://atmosphere.copernicus.eu/">CAMS</a> global forecast. <a href="method.html">How the estimate works</a>.</p>
         <p>For other agents: <a href="agent-manifest.json">manifest</a>, <a href="downwind.network.json">agent network</a>.</p>
       </footer>
     </div>

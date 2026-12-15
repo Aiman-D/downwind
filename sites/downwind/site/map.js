@@ -64,7 +64,7 @@ export class WindMap {
     const { store } = this;
     const spots = [{ x: 0, y: 0 }, ...store.neighbours.map((one) => one.at)];
     const reach = Math.max(260, ...spots.map((at) => Math.hypot(at.x, at.y)));
-    this.art = store.place.fictional ? ART : reach * .34;
+    this.art = store.place.fictional ? ART : reach * .3;
     const pad = this.art * .62;
     const west = Math.min(...spots.map((at) => at.x)) - pad, east = Math.max(...spots.map((at) => at.x)) + pad;
     const south = Math.min(...spots.map((at) => at.y)) - pad, north = Math.max(...spots.map((at) => at.y)) + pad * 1.15;
@@ -111,6 +111,17 @@ export class WindMap {
         text.textContent = ring * step >= 1000 ? `${(ring * step) / 1000} km` : `${ring * step} m`;
         nodes.push(circle, text);
       }
+    }
+    if (!this.store.place.fictional) {
+      // A real place gets plain markers: each neighbour as wide as its site, and home.
+      const dot = (at, radius, kind) => {
+        const circle = document.createElementNS(SVG, "circle");
+        for (const [name, value] of Object.entries({ cx: at.x, cy: -at.y, r: radius, class: kind })) circle.setAttribute(name, value);
+        return circle;
+      };
+      const smallest = 9 / this.scale;
+      this.land.replaceChildren(...nodes, ...this.store.neighbours.map((one) => dot(one.at, Math.max(smallest, one.diary.width / 2), "marker-site")), dot({ x: 0, y: 0 }, smallest * 1.3, "marker-home"));
+      return;
     }
     const places = [...this.store.neighbours.map((one) => ({ name: one.art, at: one.at })), { name: "school", at: { x: 0, y: 0 } }];
     places.sort((a, b) => b.at.y - a.at.y);

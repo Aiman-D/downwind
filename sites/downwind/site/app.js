@@ -7,6 +7,7 @@ import { LANGUAGES, noticeFacts, writeNotice } from "./notice.js";
 import { readDay } from "./read-day.js";
 import { Store, spot } from "./store.js";
 import { DayStrip } from "./strip.js";
+import { OWN, loadOwn } from "./own.js";
 import { liveDay, localDate, savedDay } from "./weather.js";
 import { clock, element, longDate } from "./words.js";
 
@@ -19,11 +20,13 @@ const DONE = new Set(["offered", "waiting", "promised", "confirming", "refused",
 
 class App {
   async start() {
-    const [place, directory, day] = await Promise.all([json("data/place.json"), json("data/neighbours.json"), savedDay()]);
-    this.demo = { place, directory };
+    this.own = new URLSearchParams(location.search).has("own");
+    const { place, neighbours, day } = this.own ? await this.ownPlace() : await this.demoPlace();
+    if (!place) return;
     this.visit = this.newVisit();
     this.language = "en";
-    this.store = new Store({ place, day, activities: place.activities, neighbours: this.demoNeighbours() });
+    this.store = new Store({ place, day, activities: place.activities, neighbours });
+    if (this.own) this.store.addEventListener("change", () => this.keepOwn());
     this.contact = new Contact({ store: this.store, visit: this.visit, secrets: () => this.secrets(), askConsent: (info) => this.askConsent(info) });
     this.panel = new AsksPanel({ root: at("asks"), store: this.store, contact: this.contact, start: (asks) => this.startAsking(asks), usesAi: () => Boolean(this.agents?.ready) });
     this.map = new WindMap(at("map"), this.store);
@@ -54,9 +57,36 @@ class App {
     } catch { return crypto.randomUUID(); }
   }
 
-  demoNeighbours() {
-    const { place, directory } = this.demo;
-    return directory.map((one) => ({ ...one, at: spot(place.neighbours[one.id]) }));
+  async demoPlace() {
+    const [place, directory, day] = await Promise.all([json("data/place.json"), json("data/neighbours.json"), savedDay()]);
+    return { place, day, neighbours: directory.map((one) => ({ ...one, at: spot(place.neighbours[one.id]) })) };
+  }
+
+  /** The visitor's own place, from this browser's storage, on tomorrow's forecast. */
+  async ownPlace() {
+    const saved = loadOwn();
+    if (!saved) { location.replace("own.html"); return {}; }
+    document.documentElement.classList.add("own");
+    document.querySelector('nav a[href="own.html"]').setAttribute("aria-current", "page");
+    const { place } = saved;
+    at("headline").textContent = `Tomorrow at ${place.name}`;
+    at("detail").textContent = "Getting tomorrow's forecast…";
+    try {
+      const day = await liveDay({ lat: place.lat, lon: place.lon, date: localDate(Math.round(place.lon / 15), 1) });
+      return { place: { ...place, utcOffset: day.utcOffset }, day, neighbours: saved.neighbours.map(({ form, bearing, metres, ...one }) => ({ ...one, fictional: false, at: spot({ bearing, metres }) })) };
+    } catch (error) {
+      console.error(error);
+      at("detail").replaceChildren("Tomorrow's forecast didn't load, so there's nothing to show yet. ", element("a", { href: "./?own" }, "Try again"), ".");
+      return {};
+    }
+  }
+
+  /** Keep the visitor's changes to their own activities. */
+  keepOwn() {
+    const saved = loadOwn();
+    if (!saved) return;
+    saved.place.activities = this.store.activities;
+    localStorage.setItem(OWN, JSON.stringify(saved));
   }
 
   /** Every phrase that must never appear in a message to a neighbour. */
@@ -73,9 +103,21 @@ class App {
   askConsent(info) { return this.panel.consent(info); }
 
   async startAsking(asks) {
-    const contactable = asks.filter((ask) => this.store.neighbour(ask.neighbour).url);
-    if (this.agents?.ready && contactable.every((ask) => this.store.neighbour(ask.neighbour).network)) return this.agents.ask(contactable);
+    const { store } = this;
+    // A neighbour with no site of its own gets a message the visitor sends themselves.
+    for (const ask of asks.filter((one) => !store.neighbour(one.neighbour).url)) store.updateAsk(ask.neighbour, { ask, status: "writing", text: this.letter(ask) });
+    const contactable = asks.filter((ask) => store.neighbour(ask.neighbour).url);
+    // The agents know the demo neighbours. A visitor's own neighbours are asked directly.
+    if (!this.own && this.agents?.ready) return this.agents.ask(contactable);
     return Promise.all(contactable.map((ask) => this.contact.ask(ask)));
+  }
+
+  /** A friendly message for a neighbour with no agent, for the visitor to send. */
+  letter(ask) {
+    const { store } = this;
+    const job = ask.label.charAt(0).toLowerCase() + ask.label.slice(1);
+    const change = ask.change === "damp" ? `keep the dust down with water during ${job}` : `start ${job} at ${clock(ask.start)} instead of ${clock(ask.from)}`;
+    return `Hello from ${store.place.name}. On ${longDate(store.day.date)} the wind is forecast to carry dust from your ${job} towards us while people are outdoors. Could you ${change}? It would make a real difference to us. Thank you.`;
   }
 
   /** Check and set the activities, from the form, the sentence box or an agent. */
@@ -155,7 +197,7 @@ class App {
     const [title, detail] = this.headline();
     at("headline").textContent = title;
     at("detail").textContent = detail;
-    at("which-day").textContent = `${longDate(store.day.date)}, ${store.day.live ? "live forecast" : "a real day we saved"}`;
+    at("which-day").textContent = `${longDate(store.day.date)}, ${store.day.live ? "live forecast" : "a real day we saved"}${this.own ? `, at ${store.place.name}` : ""}`;
     at("saved").setAttribute("aria-pressed", String(!store.day.live));
     at("live").setAttribute("aria-pressed", String(store.day.live));
     this.drawActivities();
