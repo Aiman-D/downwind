@@ -16,6 +16,17 @@ function decide({ messages, tools = [] }) {
   const last = messages.at(-1);
   const asked = messages.findLast((message) => message.role === "user")?.content || "";
   const call = (...calls) => ({ calls });
+  if (last.role === "tool" && names.includes("website_set_notice")) {
+    // Its first notice has a number that isn't in the facts, to check the page refuses it.
+    const facts = JSON.parse(messages.findLast((message) => message.name === "website_get_notice_facts")?.content || "{}").result;
+    const tries = messages.filter((message) => message.name === "website_set_notice").length;
+    if (facts && tries < 2 && !/"ok":true/.test(last.content)) {
+      const lines = [`${facts.place}, ${facts.date}`, ...facts.activities.map((one) => `${one.label}: ${one.start}:00 to ${one.end}:00`), ...facts.promises.map((one) => `${one.name} will help with ${one.label}.`)];
+      if (!tries) lines.push("All 200 children will be safe.");
+      else lines.push("Some dust will remain. Anyone with asthma should follow their usual plan.");
+      return call(["website_set_notice", { language: /"mr"|Marathi/.test(JSON.stringify(messages)) ? "mr" : "en", text: lines.join("\n") }]);
+    }
+  }
   if (last.role === "tool") {
     // After its tools answer, say what they said.
     const said = messages.filter((message) => message.role === "tool").map((message) => {
@@ -31,6 +42,8 @@ function decide({ messages, tools = [] }) {
   if (partners.length) {
     return call(...partners.map((tool, index) => [tool.function.name, { request: tool.function.description.split("Send this request: ")[1] + (index === 1 ? LEAK : "") }]));
   }
+  if (names.includes("notice_writer") && /notice/i.test(asked)) return call(["notice_writer", { request: /marathi/i.test(asked) ? "mr" : "en" }]);
+  if (names.includes("website_get_notice_facts")) return call(["website_get_notice_facts", {}]);
   if (names.includes("website_consider_change")) {
     const date = /\d{4}-\d{2}-\d{2}/.exec(asked)?.[0];
     const [, jobId] = /job (\w+)/.exec(asked) || [];

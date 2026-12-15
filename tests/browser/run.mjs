@@ -111,7 +111,7 @@ async function withAi() {
   try {
     await check("With AI: agents ask both neighbours, and a message that says too much is replaced", async () => {
       heard.length = 0;
-      const { browser, page, problems, left } = await openDownwind();
+      const { browser, context, page, problems, left } = await openDownwind();
       try {
         await page.locator('button[data-focus="start"]').click();
         const { shown, now } = await agreeToAll(page, ["tern-tower", "palm-row"]);
@@ -130,6 +130,7 @@ async function withAi() {
         const visit = await page.evaluate(() => sessionStorage.getItem("downwind-visit"));
         const inbox = await (await fetch(`${all["tern-tower"]}/api/inbox?visit=${visit}`)).json();
         assert.equal(inbox.requests.length, 1);
+        await confirm(context, page, "tern-tower");
         assert.deepEqual(problems, []);
       } finally { await browser.close(); }
     });
@@ -154,6 +155,20 @@ async function withAi() {
         await page.waitForFunction(() => document.querySelectorAll("#activities li").length === 2 && document.querySelector("#activities select").value === "9", null, { timeout: 15_000 })
           .catch(async () => { throw new Error(`The page says: ${await page.locator("#say-status").innerText()}`); });
         assert.deepEqual(await page.locator("#activities li").evaluateAll((rows) => rows.map((row) => [row.querySelector("input").value, ...[...row.querySelectorAll("select")].map((one) => one.value)])), [["Sports day", "9", "12"], ["Football practice", "15", "16"]]);
+        assert.deepEqual(problems, []);
+      } finally { await browser.close(); }
+    });
+    await check("With AI: a notice with a number that isn't in the facts is refused, and the fixed one is used", async () => {
+      heard.length = 0;
+      const { browser, page, problems } = await openDownwind();
+      try {
+        await page.evaluate(() => window.__nsweb.engine.runTurn("Write the notice for parents in Marathi."));
+        const notice = await page.locator("#notice").inputValue();
+        assert.match(notice, /Some dust will remain/);
+        assert.doesNotMatch(notice, /200|safe/);
+        assert.equal(await page.locator("#language").inputValue(), "mr");
+        const refusal = JSON.stringify(heard).match(/number that isn't in the plan \(200\)/);
+        assert.ok(refusal, "the first notice was not refused");
         assert.deepEqual(problems, []);
       } finally { await browser.close(); }
     });
