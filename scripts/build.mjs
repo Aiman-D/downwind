@@ -1,10 +1,10 @@
 // Builds every site into dist/<site>. Set ORIGINS to build for real addresses.
-import { cpSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildDownwind } from "../sites/downwind/build.mjs";
-import { headersFile, profileProblems, tokensFor } from "../packages/kit/fill.js";
-import { at, buildNetwork, copyRuntime, copyTemplate } from "./build-lib.mjs";
+import { profileProblems, tokensFor } from "../packages/kit/fill.js";
+import { at, buildNeighbourSite } from "./build-lib.mjs";
 import { NEIGHBOURS, origins } from "./sites.mjs";
 
 const read = (...parts) => readFileSync(at(...parts), "utf8");
@@ -16,17 +16,9 @@ export function buildNeighbour(site, all) {
   const profile = JSON.parse(read("sites", site, "neighbour.json"));
   const problems = profileProblems(profile);
   if (problems.length) throw new Error(`${site}: ${problems.join(" ")}`);
-  const out = at("dist", site);
   const tokens = tokensFor(profile, { origin: all[site], callers: [all.downwind], downwind: all.downwind, paysForAi: true });
-  rmSync(out, { recursive: true, force: true });
-  copyTemplate(at("packages/kit/template"), out, tokens);
-  cpSync(path.join(out, "neighbour.hocon"), path.join(out, `${tokens.NETWORK}.hocon`));
-  rmSync(path.join(out, "neighbour.hocon"));
-  copyRuntime(out);
-  writeFileSync(path.join(out, "neighbour.json"), JSON.stringify(profile, null, 2));
-  for (const file of ["art.svg", "icon.svg", "favicon.ico"]) cpSync(at("sites", site, file), path.join(out, file));
-  writeFileSync(path.join(out, "_headers"), headersFile({ network: tokens.NETWORK, connect: connect(all) }));
-  return buildNetwork(out, tokens.NETWORK);
+  const pictures = Object.fromEntries(["art.svg", "icon.svg", "favicon.ico"].map((file) => [file, at("sites", site, file)]));
+  return buildNeighbourSite({ out: at("dist", site), profile, tokens, connect: connect(all), pictures });
 }
 
 export function buildAll(all = origins()) {
