@@ -178,19 +178,38 @@ export class WindMap {
       ...store.after().map((one) => {
         const link = upwind.get(one.id), job = jobNow(one);
         const text = this.flow.calm ? (job ? job.label : "Nothing dusty now")
-          : !link ? (job ? `${job.label}, blowing away from you` : "Not upwind now")
-          : link.adds >= 1 ? `${job?.label || "Dust"}: +${Math.round(link.adds)} here` : job ? `${job.label}, little reaches you` : "Upwind, nothing dusty now";
+          : !link ? (job ? `${job.label}, blowing away from you` : `Not upwind at ${clock(store.hour)}`)
+          : link.adds >= 1 ? `${job?.label || "Dust"}: +${Math.round(link.adds)}\u00a0here` : job ? `${job.label}, little reaches you` : "Upwind, nothing dusty now";
         return label(one.at, one.name, text, link ? (link.adds >= 1 ? "upwind dusty" : "upwind") : "");
       }),
       label({ x: 0, y: 0 }, store.place.name, doing ? doing.label : "", "home"));
-    // Keep every label inside the map and clear of the wind badge, whatever the screen.
-    const badge = { right: this.rose.offsetLeft + this.rose.offsetWidth + 6, bottom: this.rose.offsetTop + this.rose.offsetHeight + 6 };
-    for (const node of this.labels.children) {
-      const half = node.offsetWidth / 2 + 6;
-      const left = Math.min(this.size.width - half, Math.max(half, parseFloat(node.style.left)));
-      const top = left - half < badge.right ? badge.bottom : 6;
+    // Keep every label inside the map, clear of the wind badge and of each other, whatever
+    // the screen. The place's own label goes first, then the dusty ones; a label in the way
+    // tries below its site, then further up or down.
+    const badge = { left: this.rose.offsetLeft - 6, right: this.rose.offsetLeft + this.rose.offsetWidth + 6, top: this.rose.offsetTop - 6, bottom: this.rose.offsetTop + this.rose.offsetHeight + 6 };
+    const rank = (node) => (node.classList.contains("home") ? 0 : node.classList.contains("dusty") ? 1 : node.classList.contains("upwind") ? 2 : 3);
+    const placed = [badge];
+    const overlap = (box) => placed.reduce((sum, other) => sum + Math.max(0, Math.min(box.right, other.right) - Math.max(box.left, other.left)) * Math.max(0, Math.min(box.bottom, other.bottom) - Math.max(box.top, other.top)), 0);
+    for (const node of [...this.labels.children].sort((a, b) => rank(a) - rank(b))) {
+      const width = node.offsetWidth, height = node.offsetHeight;
+      const inside = (x) => Math.min(this.size.width - width / 2 - 6, Math.max(width / 2 + 6, x));
+      const above = parseFloat(node.style.top);
+      const below = above + this.art * this.scale + height + 8;
+      const box = ({ x, y }) => ({ left: x - width / 2 - 3, right: x + width / 2 + 3, top: y - height - 3, bottom: y + 3 });
+      // Above the site, then below it, then right against the edge of another label or of
+      // the map, nearest first, then the same a little to either side.
+      const edges = [this.size.height - 6, height + 6, ...placed.flatMap((other) => [other.top - 3, other.bottom + height + 3])]
+        .sort((a, b) => Math.abs(a - above) - Math.abs(b - above));
+      const tries = [];
+      for (const x of [0, -.6, .6, -1.1, 1.1].map((shift) => inside(parseFloat(node.style.left) + shift * width))) {
+        for (const y of [above, below, ...edges]) tries.push({ x, y });
+      }
+      const fit = tries.filter(({ y }) => y - height >= 6 && y <= this.size.height - 6);
+      const spot = fit.find((one) => !overlap(box(one))) ?? fit.sort((a, b) => overlap(box(a)) - overlap(box(b)))[0] ?? { x: inside(parseFloat(node.style.left)), y: above };
+      const left = spot.x, bottom = spot.y;
+      placed.push(box(spot));
       node.style.left = `${left}px`;
-      node.style.top = `${Math.max(node.offsetHeight + top, parseFloat(node.style.top))}px`;
+      node.style.top = `${bottom}px`;
     }
   }
 

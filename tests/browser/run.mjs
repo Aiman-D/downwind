@@ -104,6 +104,16 @@ async function withoutAi() {
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
         const order = await page.evaluate(() => ["#headline", "#map", "#strip", "#activities"].map((one) => document.querySelector(one).getBoundingClientRect().top));
         assert.deepEqual([...order].sort((a, b) => a - b), order, "headline, map, strip, then the day");
+        const crowded = [];
+        for (let hour = 0; hour < 24; hour += 1) {
+          await page.locator("#hour").fill(String(hour));
+          const clashes = await page.evaluate(() => {
+            const boxes = [...document.querySelectorAll(".labels li, .rose")].map((node) => node.getBoundingClientRect());
+            return boxes.filter((a, i) => boxes.slice(i + 1).some((b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top)).length;
+          });
+          if (clashes) crowded.push(hour);
+        }
+        assert.deepEqual(crowded, [], "map labels overlap at these hours");
         assert.deepEqual(problems, []);
       } finally { await browser.close(); }
     });
