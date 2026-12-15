@@ -213,3 +213,33 @@ footer { display: grid; gap: .6rem; padding-top: 1.2rem; border-top: 1px solid v
 .evidence dd { margin: 0; overflow-wrap: anywhere; }
 .proof #card { margin-top: 1.5rem; max-width: 44rem; }
 @media (max-width: 560px) { .evidence { grid-template-columns: 1fr; } .evidence dd { margin-bottom: .4rem; } }
+
+/* The method page */
+.method h2 { font-size: 1.5rem; }
+.method ul { display: grid; gap: .4rem; padding-left: 1.2rem; max-width: 44rem; }
+.plume-figure { margin: .4rem 0; max-width: 44rem; }
+.plume-figure svg { width: 100%; height: auto; display: block; background: var(--sheet); border-radius: 12px; }
+.plume-figure text { font-weight: 600; font-size: 15px; fill: var(--ink); }
+.plume-figure figcaption { margin-top: .5rem; color: var(--quiet); }
+.plume-figure .fade-start { stop-color: var(--dust); stop-opacity: .7; }
+.plume-figure .fade-end { stop-color: var(--dust-pale); stop-opacity: .25; }
+.plume-body { fill: url(#plume-fade); opacity: .55; }
+.plume-core { fill: url(#plume-fade); }
+.plume-axis { stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 3 5; opacity: .5; }
+.plume-source { fill: var(--dust); }
+.plume-place { fill: var(--you); }
+.plume-wind, .plume-width { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.plume-width { stroke-dasharray: 2 4; opacity: .6; }
+.table-wrap { overflow-x: auto; max-width: 100%; }
+.factors { border-collapse: collapse; min-width: 36rem; background: var(--sheet); border-radius: 12px; overflow: hidden; }
+.factors th, .factors td { text-align: left; vertical-align: top; padding: .6rem .8rem; border-bottom: 1px solid var(--paper); }
+.factors thead th { font-size: .95rem; }
+.sources li { overflow-wrap: anywhere; }
+@media (max-width: 560px) {
+  .plume-figure text { font-size: 26px; }
+  .factors { min-width: 0; width: 100%; background: none; }
+  .factors thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .factors tr { display: grid; gap: .3rem; padding: .8rem 1rem; margin-bottom: .7rem; background: var(--sheet); border-radius: 12px; }
+  .factors th, .factors td { display: block; padding: 0; border: 0; }
+  .factors td::before { content: attr(data-label) ": "; font-weight: 600; }
+}

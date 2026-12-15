@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How the estimate works · Downwind</title>
+  <meta name="description" content="How Downwind estimates the dust a neighbour adds, picks whom to ask, and what it can't tell you.">
+  <meta name="theme-color" content="#E9EEEC">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="method.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 11h17a4.5 4.5 0 1 0-4.5-4.5M3 17h23a3.6 3.6 0 1 1-3.6 3.6M3 23h10a3.4 3.4 0 1 1-3.4 3.4" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>Downwind</a>
+    <nav aria-label="Pages"><a href="own.html">Use my place</a><a href="kit.html">Make dust? Get a site</a><a href="proof.html">Proof</a></nav>
+  </header>
+
+  <main class="page method">
+    <section class="lead">
+      <h1>How the estimate works.</h1>
+      <p>Downwind answers one question: which neighbour's dust reaches you, and when. It's a screening estimate to help you choose whom to ask. It isn't a reading, and it can't tell you the air is safe.</p>
+    </section>
+
+    <section aria-labelledby="wind-title">
+      <h2 id="wind-title">1. The wind, hour by hour</h2>
+      <p>For each hour of the day Downwind takes the forecast wind speed and direction at 10 metres, the sunshine and the cloud cover from <a href="https://open-meteo.com/">Open-Meteo</a>. Background PM10, the dust already in the air from everywhere else, comes from the <a href="https://atmosphere.copernicus.eu/">CAMS</a> global forecast through the same service.</p>
+      <p>Your place is rounded to about a kilometre before it's sent. That is finer than the forecast itself, so nothing is lost.</p>
+    </section>
+
+    <section aria-labelledby="plume-title">
+      <h2 id="plume-title">2. Where each neighbour's dust goes</h2>
+      <figure class="plume-figure">
+        <svg viewBox="0 0 640 220" role="img" aria-labelledby="plume-caption">
+          <defs>
+            <linearGradient id="plume-fade" x1="0" x2="1">
+              <stop offset="0" class="fade-start"/>
+              <stop offset="1" class="fade-end"/>
+            </linearGradient>
+          </defs>
+          <path class="plume-body" d="M70 110 L600 32 L600 188 Z"/>
+          <path class="plume-core" d="M70 110 L600 74 L600 146 Z"/>
+          <line class="plume-axis" x1="70" y1="110" x2="612" y2="110"/>
+          <circle class="plume-source" cx="70" cy="110" r="13"/>
+          <text x="70" y="150" text-anchor="middle">neighbour</text>
+          <circle class="plume-place" cx="420" cy="92" r="11"/>
+          <text x="420" y="74" text-anchor="middle">you</text>
+          <path class="plume-wind" d="M110 200 h80 m-12 -8 l12 8 l-12 8"/>
+          <text x="210" y="205">wind</text>
+          <path class="plume-width" d="M560 40 v140"/>
+          <text x="570" y="200" text-anchor="end">wider with distance</text>
+        </svg>
+        <figcaption id="plume-caption">Seen from above: dust spreads downwind in a widening band. You get most when you're near its middle.</figcaption>
+      </figure>
+      <p>Each job is treated as a source that sends dust downwind in a widening band: the standard ground-level <a href="https://en.wikipedia.org/wiki/Atmospheric_dispersion_modeling">Gaussian plume</a>. How quickly it widens depends on how stirred-up the air is, which Downwind works out from wind, sunshine and cloud (Pasquill's classes A to F, by the US EPA's sunshine method by day and cloud cover at night). The growth curves are Briggs's (1973) for built-up areas.</p>
+      <p>Three things widen the band, and they add together:</p>
+      <ul>
+        <li>the air's own turbulence;</li>
+        <li>how wide the dusty area is;</li>
+        <li>the wind wandering over the hour. In light winds this matters most, so Downwind never lets the wind's sideways swing fall below 0.5 m/s, the floor the US EPA tested for low winds in AERMOD.</li>
+      </ul>
+      <p>You count as <strong>upwind</strong> of a neighbour when you get at least a tenth of what the middle of their band gets. Below 0.5 m/s the wind has no clear direction, so Downwind says "no clear upwind" rather than guess. Beyond 10 km it ignores a neighbour.</p>
+    </section>
+
+    <section aria-labelledby="dust-title">
+      <h2 id="dust-title">3. How much dust a job gives off</h2>
+      <p>Emission rates are published averages from the United States, read at their source. A real site can easily be half or double, so treat the numbers as "who matters most", not "how much exactly".</p>
+      <div class="table-wrap">
+        <table class="factors">
+          <thead><tr><th scope="col">Job</th><th scope="col">PM10, as usual</th><th scope="col">With dust control</th><th scope="col">Source</th></tr></thead>
+          <tbody id="factors"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="ask-title">
+      <h2 id="ask-title">4. Whom to ask, and for what</h2>
+      <p><strong>Ask yourself first.</strong> If moving your own activity a little would clear most of the neighbours' dust, without trading it for worse air overall, Downwind says so and asks nobody.</p>
+      <p><strong>Then the fewest favours.</strong> For each neighbour's job it looks for the least trouble that gets within a tenth of the best that job could do: starting later or earlier, or damping the dust. Damping counts as about as much trouble as moving a job by an hour.</p>
+      <p>Dust from different jobs simply adds up, so the best two favours are the two best single ones. That makes the answer exact, and the tests check it against trying every combination. Downwind suggests the fewest favours that clear three-quarters of what asking everyone would, and asks nobody when neighbours add less than 3 µg/m³.</p>
+    </section>
+
+    <section aria-labelledby="agents-title">
+      <h2 id="agents-title">5. What the agents do, and what they don't</h2>
+      <p>Code does the sums, picks whom to ask, applies each neighbour's limits and signs the receipts. The AI agents read your day from plain words, word the requests, talk to the neighbours' agents and write the notice for parents.</p>
+      <ul>
+        <li>A neighbour who isn't upwind is never offered to the agents, so they can't contact it.</li>
+        <li>Before anything is sent you see the exact words. If the agent's message mentions anything private, such as how many children there are, or leaves something out, the page puts in plain words of its own instead.</li>
+        <li>A neighbour's limits stay on its own server. Its agent only learns yes, a counter-offer, or no.</li>
+        <li>A change is only made when someone confirms it in the neighbour's own window. Both sides keep a receipt signed with the neighbour's key.</li>
+        <li>Without AI the whole thing still works, with fixed wording.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="limits-title">
+      <h2 id="limits-title">6. What it can't tell you</h2>
+      <ul>
+        <li>It ignores buildings, trees, hills and rain, all of which can catch or turn dust.</li>
+        <li>It doesn't measure anything. A cheap sensor at your gate would tell you more about today; Downwind tells you whom to talk to about tomorrow.</li>
+        <li>It can't check that a promise was kept. Receipts record what was agreed, not what happened, so you can mark each one as kept or not.</li>
+        <li>Receipts are between two neighbours. They aren't a permit, and no regulator has said it will accept them.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="sources-title">
+      <h2 id="sources-title">Sources</h2>
+      <ul class="sources" id="sources">
+        <li><a href="https://open-meteo.com/">Open-Meteo</a>: hourly forecast, CC BY 4.0.</li>
+        <li><a href="https://atmosphere.copernicus.eu/">Copernicus Atmosphere Monitoring Service</a>: background PM10.</li>
+        <li>Briggs, G. A. (1973). Diffusion estimation for small emissions. ATDL contribution 79, NOAA.</li>
+        <li>US EPA (2000). Meteorological Monitoring Guidance for Regulatory Modeling Applications, EPA-454/R-99-005: the sunshine method for stability classes.</li>
+      </ul>
+      <p class="hint">The code is open: the sums live in a small library called dustline, with its tests.</p>
+    </section>
+  </main>
+</body>
+</html>
