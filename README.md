@@ -136,7 +136,7 @@ address, within the free plan.
 Tern Tower, Mudflat Ready-Mix, Palm Row Redevelopment and Khadi Lane School are made up.
 The weather is real. The demo neighbours' limits (`sites/*/rules.json`) are in this
 repository so you can run them yourself; they are bundled into each neighbour's server and
-never published with its site. On a site made with the kit they exist only on its owner's
+never published with its site. On a site made with the kit they are only read by its owner's
 server.
 
 ## Licence
