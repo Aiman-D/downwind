@@ -8,6 +8,15 @@ const LONGEST = 280;
 
 const words = (text) => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
 
+/** What a neighbour would be missing, or "". It can't see the page, so the words must do. */
+function whatIsMissing(message, ask) {
+  const said = new Set(words(message));
+  if (!message.includes(ask.date)) return "The message leaves out the date.";
+  if (!said.has(ask.jobId)) return "The message leaves out the job's id.";
+  if (ask.change === "shift" && !new RegExp(`\\b${ask.start}(:00|\\b)`).test(message.replaceAll(ask.date, " "))) return "The message leaves out the new start time.";
+  return "";
+}
+
 /**
  * Why a message may not be sent, or "" when it may.
  *
@@ -34,10 +43,10 @@ export function whyBlocked(text, ask, secrets = []) {
   for (const number of withoutDate.match(/\d+/g) || []) {
     if (!allowed.has(Number(number))) return `The message holds a number the request doesn't need (${number}).`;
   }
-  return "";
+  return whatIsMissing(message, ask);
 }
 
-/** The plain wording of a request. Used without AI, and whenever the agent's is blocked. */
+/** The plain wording of a request. Used without AI, and whenever the agent's won't do. */
 export function plainRequest(ask) {
   const job = ask.label.charAt(0).toLowerCase() + ask.label.slice(1);
   return ask.change === "damp"

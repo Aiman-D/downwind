@@ -26,8 +26,16 @@ const secrets = ["Khadi Lane School", "Sports day", "Football practice"];
 
 test("the plain wording always passes the outgoing check", () => {
   assert.equal(whyBlocked(plainRequest(ask), ask, secrets), "");
-  assert.equal(whyBlocked(plainRequest({ ...ask, change: "damp", start: 8, end: 12 }), ask, secrets), "");
-  assert.equal(whyBlocked("Could basement digging on 15 December begin at 11 am, not 8 am?", ask, secrets), "");
+  const damp = { ...ask, change: "damp", start: 8, end: 12 };
+  assert.equal(whyBlocked(plainRequest(damp), damp, secrets), "");
+  assert.equal(whyBlocked("Hello neighbours! On 2026-12-15, might basement digging (job dig) begin at 11 am, not 8 am?", ask, secrets), "");
+});
+
+test("a message has to hold what the neighbour needs", () => {
+  for (const [text, missing] of [
+    ['{"date":"2026-12-15","job_id":"dig","change":"shift"}', /start time/], ["On 2026-12-15, could basement digging start at 11:00?", /job's id/],
+    ["Could job dig start at 11:00 instead of 8:00?", /date/],
+  ]) assert.match(whyBlocked(text, ask, secrets), missing, text);
 });
 
 test("nothing about the people here gets out", () => {
@@ -35,4 +43,11 @@ test("nothing about the people here gets out", () => {
     "Could you start at 11? We have 200 children outside.", "Could you start at 11? Two pupils have asthma.", "Please start at 11 for Khadi Lane School.",
     "Please move it, it's our sports day.", "Start at 11? Call 98200 12345", "Start at 11? Write to a@b.in", "Could you start at 11? There are 43 of us.", "", "x".repeat(281),
   ]) assert.notEqual(whyBlocked(leak, ask, secrets), "", leak);
+});
+
+test("clock times are read the way people and models write them", async () => {
+  const { hoursFrom } = await import("../packages/kit/template/words.js");
+  const read = { "11:00": 11, 11: 11, "8:30": 8.5, "08:00:00": 8, "4 pm": 16, "12 am": 0, "12pm": 12, "24:00": 24 };
+  for (const [text, hours] of Object.entries(read)) assert.equal(hoursFrom(text), hours, text);
+  for (const text of ["", "soon", "25:00", "13 pm", "24:30", "9:75", undefined]) assert.ok(Number.isNaN(hoursFrom(text)), String(text));
 });
