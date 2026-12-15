@@ -1,6 +1,7 @@
 // Downwind's page. It holds the day in a Store, draws it, and lets neighbours be asked with
 // or without AI. The agents load last, and nothing depends on them.
 import { AsksPanel } from "./asks.js";
+import { page } from "./page.js";
 import { Contact } from "./contact.js";
 import { WindMap } from "./map.js";
 import { LANGUAGES, noticeFacts, writeNotice } from "./notice.js";
@@ -260,4 +261,5 @@ class App {
 }
 
 export const app = new App();
+page.app = app;
 await app.start();

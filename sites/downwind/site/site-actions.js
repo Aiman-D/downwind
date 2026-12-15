@@ -1,9 +1,13 @@
 // What Downwind's own agents can do on this page. Each one uses the same code as the
 // buttons, so the chat and the page can't disagree.
-import { app } from "./app.js";
+import { page } from "./page.js";
 import { noticeFacts, noticeProblem } from "./notice.js";
 import { hoursFrom } from "./words.js";
 
+// The app is looked up on each use, so this file can load before the page has made it.
+const app = new Proxy({}, {
+  get: (_, name) => (typeof page.app[name] === "function" ? page.app[name].bind(page.app) : page.app[name]),
+});
 const NOTHING = { type: "object", additionalProperties: false, properties: {} };
 const rounded = (value) => Math.round(value * 10) / 10;
 
