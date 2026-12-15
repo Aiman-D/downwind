@@ -10,9 +10,10 @@ const words = (text) => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
 
 /** What a neighbour would be missing, or "". It can't see the page, so the words must do. */
 function whatIsMissing(message, ask) {
-  const said = new Set(words(message));
   if (!message.includes(ask.date)) return "The message leaves out the date.";
-  if (!said.has(ask.jobId)) return "The message leaves out the job's id.";
+  // An id may hold hyphens, such as digging-the-foundations, so look for it whole.
+  const id = ask.jobId.replace(/[^a-z0-9-]/g, "");
+  if (!new RegExp(`(^|[^a-z0-9-])${id}($|[^a-z0-9-])`, "i").test(message)) return "The message leaves out the job's id.";
   if (ask.change === "shift" && !new RegExp(`\\b${ask.start}(:00|\\b)`).test(message.replaceAll(ask.date, " "))) return "The message leaves out the new start time.";
   return "";
 }

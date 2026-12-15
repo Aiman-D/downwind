@@ -31,6 +31,12 @@ test("the plain wording always passes the outgoing check", () => {
   assert.equal(whyBlocked("Hello neighbours! On 2026-12-15, might basement digging (job dig) begin at 11 am, not 8 am?", ask, secrets), "");
 });
 
+test("a job id with hyphens is found whole", () => {
+  const long = { ...ask, jobId: "digging-the-foundations", label: "Digging the foundations" };
+  assert.equal(whyBlocked(plainRequest(long), long, secrets), "");
+  assert.match(whyBlocked("On 2026-12-15, could digging (job digging) start at 11:00 instead of 8:00?", long, secrets), /job's id/);
+});
+
 test("a message has to hold what the neighbour needs", () => {
   for (const [text, missing] of [
     ['{"date":"2026-12-15","job_id":"dig","change":"shift"}', /start time/], ["On 2026-12-15, could basement digging start at 11:00?", /job's id/],
