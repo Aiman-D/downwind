@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readDay } from "../sites/downwind/site/read-day.js";
 import { plainRequest, whyBlocked } from "../sites/downwind/site/guard.js";
+import { findPlace, leftOver, searchTries } from "../sites/downwind/site/place-search.js";
 
 test("reads times from a plain sentence", () => {
   const cases = [
@@ -23,6 +24,29 @@ test("reads times from a plain sentence", () => {
 
 const ask = { date: "2026-12-15", jobId: "dig", label: "Basement digging", change: "shift", from: 8, start: 11, end: 15 };
 const secrets = ["Khadi Lane School", "Sports day", "Football practice"];
+
+test("a place search drops words until something matches, and looks up the dropped ones too", async () => {
+  assert.deepEqual(searchTries("Kharghar Sector 12, Navi Mumbai"), ["Kharghar Sector 12", "Kharghar Sector", "Kharghar"]);
+  assert.deepEqual(searchTries("  "), []);
+  const asked = [];
+  const get = async (url) => {
+    const name = new URL(url).searchParams.get("name");
+    asked.push(name);
+    const known = { Nerul: { name: "Nerul", latitude: 15.5, longitude: 73.8, admin1: "Goa", country: "India" }, "Navi Mumbai": { name: "Navi Mumbai", latitude: 19.03, longitude: 73.02, admin1: "Maharashtra", country: "India" } };
+    return { ok: true, json: async () => (known[name] ? { results: [known[name]] } : {}) };
+  };
+  const wanted = ["Nerul, Goa, India", "Navi Mumbai, Maharashtra, India"];
+  for (const text of ["Nerul Navi Mumbai", "Nerul, Navi Mumbai", "Nerul Sector 6, Navi Mumbai"]) {
+    const { exact, places } = await findPlace(text, get);
+    assert.deepEqual([exact, places.map((one) => one.label)], [false, wanted], text);
+  }
+  assert.deepEqual((await findPlace("Seawoods Navi Mumbai", get)).places.map((one) => one.label), [wanted[1]]);
+  assert.equal((await findPlace("Nerul", get)).exact, true);
+  assert.equal(leftOver("Kharghar Sector 12", "Kharghar"), "Sector 12");
+  assert.ok(asked.every((name) => name.length > 1));
+  assert.deepEqual((await findPlace("zzqx", get)).places, []);
+  await assert.rejects(findPlace("Nerul", async () => ({ ok: false })), /did not answer/);
+});
 
 test("the plain wording always passes the outgoing check", () => {
   assert.equal(whyBlocked(plainRequest(ask), ask, secrets), "");

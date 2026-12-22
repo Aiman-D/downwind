@@ -89,7 +89,7 @@ main:not(.page) > .lead { grid-column: 1; grid-row: 1; display: grid; gap: .8rem
 .bars .cleared { border: 1.5px dashed var(--leaf); border-bottom: 0; }
 .column.out .bars { background: var(--you-pale); }
 .column.first .bars { border-radius: 6px 0 0 0; } .column.last .bars { border-radius: 0 6px 0 0; } .column.first.last .bars { border-radius: 6px 6px 0 0; }
-.column .what { position: absolute; z-index: 1; top: 1.55rem; left: .35rem; width: max(calc(var(--span) * 100% - .5rem), 5.5rem); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .875rem; font-weight: 600; color: var(--you-deep); }
+.column .what { position: absolute; z-index: 1; top: 1.55rem; left: .35rem; max-width: calc(var(--room) * 100% - .5rem); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .875rem; font-weight: 600; color: var(--you-deep); }
 .column .time { position: absolute; bottom: 0; left: 0; font-size: .875rem; line-height: 1.4; white-space: nowrap; color: var(--quiet); }
 .column.now::after { content: ""; position: absolute; inset: 0 -1px 1.5rem; border: 2.5px solid var(--ink); border-radius: 6px; }
 .column.now .wind { color: var(--ink); font-weight: 700; }
@@ -132,6 +132,7 @@ main:not(.page) > .lead { grid-column: 1; grid-row: 1; display: grid; gap: .8rem
 .ask .what span { font-weight: 400; }
 .ask.consent, .ask.offered, .ask.waiting, .ask.writing { box-shadow: 0 0 0 2.5px var(--you); }
 .ask.promised { background: #e0efe6; }
+.together { font-size: 1.15rem; }
 .verdict { font-size: 1.15rem; font-weight: 700; }
 .promised .verdict { color: var(--leaf); }
 blockquote { padding: .7rem .9rem; border-radius: 4px 12px 12px; background: var(--paper); overflow-wrap: anywhere; }
@@ -142,6 +143,7 @@ summary { min-height: 32px; cursor: pointer; }
 
 .between { justify-content: start; }
 textarea { width: 100%; padding: 1rem; line-height: 1.55; resize: vertical; }
+#notice { field-sizing: content; min-height: 12rem; }
 
 #agent-app {
   --ns-font: "Anek", system-ui, sans-serif; --ns-bg: #fff; --ns-fg: var(--ink); --ns-primary: var(--you); --ns-accent: var(--you);
@@ -181,6 +183,8 @@ footer { display: grid; gap: .6rem; padding-top: 1.2rem; border-top: 1px solid v
   .column:nth-child(6n + 4) .time { display: none; }
   .favours label { grid-template-columns: auto minmax(0, 1fr); padding-block: .5rem; } .favours .left { grid-column: 2; }
   .top nav { margin-left: 0; gap: 0 1.1rem; }
+  #activities li > input, #activities .times { grid-column: 1 / -1; }
+  #activities .times select { flex: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -252,3 +256,12 @@ footer { display: grid; gap: .6rem; padding-top: 1.2rem; border-top: 1px solid v
 
 /* The first-visit hint under the headline */
 .lead .try { font-size: 1rem; padding: .6rem .8rem; border-left: 4px solid var(--you); background: var(--sheet); border-radius: 0 8px 8px 0; }
+
+/* Finding your own place */
+.find { display: grid; gap: .5rem; }
+.find > label { font-weight: 600; }
+.find .row input { max-width: 24rem; }
+.find .fields { padding-top: .5rem; }
+.found { list-style: none; display: grid; gap: .4rem; justify-items: start; }
+.found button { text-align: left; font-weight: 500; }
+#here-status:empty, .found:empty { display: none; }

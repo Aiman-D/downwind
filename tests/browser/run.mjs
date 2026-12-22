@@ -72,10 +72,14 @@ async function withoutAi() {
         const { shown, now } = await agreeToAll(page, ["tern-tower", "palm-row"]);
         assert.ok(Object.values(shown).every((one) => !one.swapped && /\(job \w+, change \w+\)/.test(one.words)));
         assert.deepEqual(Object.keys(now).sort(), ["palm-row", "tern-tower"]);
+        const together = (await page.locator(".together").innerText()).match(/from about (\d+) to (\d+|under 1) /);
+        assert.ok(together, "the answers aren't added up");
+        assert.equal(await page.locator(".try").isVisible(), false, "the first-visit hint should go once it's been followed");
         assert.ok(!left.some((url) => url.startsWith(all["mudflat-readymix"])), "Mudflat was contacted though it isn't upwind");
         await confirm(context, page, "tern-tower");
         await confirm(context, page, "palm-row");
         assert.match(await page.locator("#headline").innerText(), /changed their days/);
+        assert.ok((await page.locator("#detail").innerText()).includes(`from about ${together[1]} to ${together[2]} µg/m³`), "the result differs from what the cards said it would be");
         assert.match(await page.locator("#notice").inputValue(), /Tern Tower will start basement digging at 11 am instead of 8 am/);
         for (const language of ["hi", "mr"]) {
           await page.locator("#language").selectOption(language);
@@ -193,12 +197,15 @@ async function ownPlace() {
   const kit = await kitSite(context);
   try {
     await check("Kit and own place: a site made with the kit is read, asked and confirmed, and a neighbour without one gets a message", async () => {
-      await fakeForecast(context);
+      const asked = await fakeForecast(context);
       const page = await context.newPage();
       await page.goto(`${all.downwind}/own.html`);
       await page.locator("[name=name]").fill("Sunrise Primary School");
-      await page.locator("[name=lat]").fill("19.03");
-      await page.locator("[name=lon]").fill("73.03");
+      await page.locator("#area").fill("Kharghar Sector 12");
+      await page.locator("#area").press("Enter");
+      await page.locator("#found button", { hasText: "Kharghar, Raigad, Maharashtra, India" }).click();
+      assert.match(await page.locator("#here-status").innerText(), /^Using Kharghar, Raigad, Maharashtra, India\.$/);
+      assert.equal(await page.locator("[name=lat]").inputValue(), "19.0498");
       const first = page.locator("fieldset.job").nth(0);
       await first.locator("input").first().fill("Creekside");
       await first.locator("select").first().selectOption({ label: "north-east" });
@@ -232,6 +239,8 @@ async function ownPlace() {
       assert.match(notice, /Creekside Builders will/);
       assert.match(notice, /Gupta Stone Crushing will/);
       assert.match(notice, /^Sunrise Primary School, /);
+      assert.ok(asked.some((url) => url.includes("latitude=19.05&longitude=73.07")), "the forecast is for the area found, rounded");
+      assert.ok(!asked.some((url) => /Sunrise/i.test(url)), "the place's name went to the forecast service");
       assert.deepEqual(problems, []);
     });
   } finally { kit.close(); await browser.close(); await sites.close(); }

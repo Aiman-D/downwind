@@ -21,7 +21,7 @@
     <section class="lead">
       <h1>Use your own place.</h1>
       <p>Add your school, clinic or housing society and the dusty work around it. Downwind uses tomorrow's forecast for where you are to show whose dust will blow your way, and helps you ask them.</p>
-      <p class="hint">What you type stays in this browser. Only your rough location goes to the forecast service, Open-Meteo.</p>
+      <p class="hint">What you type stays in this browser. Only the area you search for and your rough location go to the forecast service, Open-Meteo.</p>
     </section>
 
     <form id="own" novalidate>
@@ -30,10 +30,20 @@
         <div class="fields">
           <label>Name <input name="name" maxlength="60" required placeholder="Such as Sunrise Primary School"></label>
           <label>It's a <select name="kind"><option value="school">School</option><option value="clinic">Clinic</option><option value="society">Housing society</option><option value="other">Something else</option></select></label>
-          <label>Latitude <input name="lat" inputmode="decimal" required placeholder="19.03"></label>
-          <label>Longitude <input name="lon" inputmode="decimal" required placeholder="73.03"></label>
         </div>
-        <div class="row"><button type="button" id="here">Use where I am</button><span id="here-status" role="status" class="hint"></span></div>
+        <div class="find">
+          <label for="area">Town or area</label>
+          <div class="row"><input id="area" autocomplete="off" maxlength="80" placeholder="Such as Kharghar"><button type="button" id="find">Find</button><button type="button" id="here">Use where I am</button></div>
+          <p id="here-status" role="status"></p>
+          <ul id="found" class="found"></ul>
+          <details id="exact">
+            <summary>Type the exact position instead</summary>
+            <div class="fields">
+              <label>Latitude <input name="lat" inputmode="decimal" placeholder="19.03"></label>
+              <label>Longitude <input name="lon" inputmode="decimal" placeholder="73.03"></label>
+            </div>
+          </details>
+        </div>
       </section>
 
       <section aria-labelledby="neighbours-title">

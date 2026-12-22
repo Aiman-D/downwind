@@ -2,6 +2,7 @@
 // this browser's storage and nowhere else.
 import { readDiary } from "./dustline/diary.js";
 import { JOBS } from "./dustline/emissions.js";
+import { findPlace } from "./place-search.js";
 import { clock, element } from "./words.js";
 
 export const OWN = "downwind-own";
@@ -19,29 +20,61 @@ function blank() {
 }
 
 let neighbours = [];
+/** What the visitor chose, in words, for as long as it matches the position. */
+let where = "";
 
 function setUp() {
   const saved = loadOwn();
   if (saved) {
     for (const name of ["name", "kind", "lat", "lon"]) form.elements[name].value = saved.place[name];
     neighbours = saved.neighbours.map((one) => ({ ...blank(), ...one.form }));
+    where = saved.place.where || "";
+    if (where) say(`Using ${where}.`); else document.getElementById("exact").open = true;
   } else neighbours = [blank()];
   document.getElementById("add-neighbour").addEventListener("click", () => { neighbours.push(blank()); draw(); });
   document.getElementById("here").addEventListener("click", here);
+  document.getElementById("find").addEventListener("click", find);
+  document.getElementById("area").addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); find(); } });
+  for (const name of ["lat", "lon"]) form.elements[name].addEventListener("input", () => { where = ""; say(""); });
   document.getElementById("forget").addEventListener("click", () => { localStorage.removeItem(OWN); location.reload(); });
   form.addEventListener("submit", (event) => { event.preventDefault(); save(); });
   draw();
 }
 
+const say = (words) => { document.getElementById("here-status").textContent = words; };
+
+function setPlace(lat, lon, words) {
+  form.elements.lat.value = lat.toFixed(4);
+  form.elements.lon.value = lon.toFixed(4);
+  where = words;
+  document.getElementById("found").replaceChildren();
+  say(`Using ${words}.`);
+}
+
 function here() {
-  const status = document.getElementById("here-status");
-  if (!navigator.geolocation) { status.textContent = "This browser can't tell where you are. Type it in instead."; return; }
-  status.textContent = "Asking your browser…";
-  navigator.geolocation.getCurrentPosition(({ coords }) => {
-    form.elements.lat.value = coords.latitude.toFixed(4);
-    form.elements.lon.value = coords.longitude.toFixed(4);
-    status.textContent = "";
-  }, () => { status.textContent = "Your browser didn't share your location. Type it in instead."; }, { timeout: 15_000 });
+  if (!navigator.geolocation) { say("This browser can't tell where you are. Search for your area instead."); return; }
+  say("Asking your browser…");
+  navigator.geolocation.getCurrentPosition(({ coords }) => setPlace(coords.latitude, coords.longitude, "where you are now"),
+    () => say("Your browser didn't share your location. Search for your area instead."), { timeout: 15_000 });
+}
+
+/** Look an area up by name. The visitor picks from the matches, since many places share one. */
+async function find() {
+  const text = document.getElementById("area").value.trim();
+  const button = document.getElementById("find");
+  if (!text) { say("Type a town or area first."); return; }
+  document.getElementById("found").replaceChildren();
+  say("Looking…");
+  button.disabled = true;
+  try {
+    const { exact, places } = await findPlace(text);
+    if (!places.length) { say(`Nothing found for "${text}". Try the town or a bigger area nearby, spelled in English.`); return; }
+    say(`${exact ? "Which one is it?" : "No exact match. Is one of these right?"} The middle of your area is close enough, because the forecast covers several kilometres. If yours isn't here, try the nearest big town.`);
+    document.getElementById("found").replaceChildren(...places.map((place) => element("li", {}, element("button", { type: "button", onclick: () => { setPlace(place.lat, place.lon, place.label); document.getElementById("area").focus(); } }, place.label))));
+  } catch (error) {
+    console.error(error);
+    say("The place search didn't answer. Try again, or type the exact position.");
+  } finally { button.disabled = false; }
 }
 
 /** Read a neighbour's public diary from its own site, after the visitor asks for it. */
@@ -92,7 +125,7 @@ function save() {
   const lat = Number(form.elements.lat.value), lon = Number(form.elements.lon.value);
   const problems = [];
   if (!form.elements.name.value.trim()) problems.push("Give your place a name.");
-  if (!(Math.abs(lat) <= 90 && Math.abs(lon) <= 180) || !form.elements.lat.value || !form.elements.lon.value) problems.push("Add where your place is.");
+  if (!(Math.abs(lat) <= 90 && Math.abs(lon) <= 180) || !form.elements.lat.value || !form.elements.lon.value) problems.push("Say where your place is: find your town or area, or use where you are.");
   neighbours.forEach((one, index) => {
     if (!one.name.trim()) problems.push(`Neighbour ${index + 1} needs a name.`);
     if (!one.read && one.start >= one.end) problems.push(`${one.name || `Neighbour ${index + 1}`}: the work has to end after it starts.`);
@@ -103,7 +136,7 @@ function save() {
   const ids = new Set();
   const idFor = (name) => { let id = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30) || "neighbour"; while (ids.has(id)) id += "-2"; ids.add(id); return id; };
   const saved = {
-    place: { name: form.elements.name.value.trim(), kind: form.elements.kind.value, lat, lon, fictional: false, activities: old?.place.activities || [{ id: "outdoors", label: "Time outdoors", start: 10, end: 12, fixed: false }] },
+    place: { name: form.elements.name.value.trim(), kind: form.elements.kind.value, lat, lon, where, fictional: false, activities: old?.place.activities || [{ id: "outdoors", label: "Time outdoors", start: 10, end: 12, fixed: false }] },
     neighbours: neighbours.map((one) => {
       const id = idFor(one.name);
       const diary = one.read ? { ...one.read.diary, site: id } : { version: 1, site: id, name: one.name.trim(), width: one.width, open: [Math.min(6, one.start), Math.max(22, one.end)], jobs: [{ id: "work", label: JOBS[one.kind].label, kind: one.kind, size: one.size, start: one.start, end: one.end, damped: false, can: ["shift", "damp"] }] };
