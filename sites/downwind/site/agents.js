@@ -55,7 +55,7 @@ export class Agents {
     const first = document.querySelector("#ns-msgs .ns-msg.bot");
     if (first) first.textContent = this.ready
       ? "Tell me when people will be outdoors, ask who's upwind, or ask for a notice in Hindi or Marathi."
-      : "No AI is switched on here, and the page works without it. To chat, add your own key in AI model settings.";
+      : "To chat with me, add your own key in AI model settings below.";
   }
 
   /**

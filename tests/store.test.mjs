@@ -49,6 +49,17 @@ test("a refusal sends the plan looking for another way, and a promise lowers the
   assert.ok(other.view.left < other.view.now);
 });
 
+test("what the answers add up to before confirming is what the page shows after", () => {
+  const store = make();
+  const offers = Object.fromEntries(store.view.asks.map(({ neighbour, jobId, change, start }) => [neighbour, { jobId, change, start }]));
+  const together = store.wouldLeave(offers);
+  for (const [id, offer] of Object.entries(offers)) assert.ok(store.wouldLeave({ [id]: offer }) > together, "each alone leaves more than both");
+  for (const [id, offer] of Object.entries(offers)) {
+    store.updateAsk(id, { ask: offer, status: "promised", offer, receipt: { promise: offer } });
+  }
+  assert.ok(Math.abs(store.view.left - together) < 1e-9);
+});
+
 test("a notice uses only facts, and an agent's notice with a new number is refused", () => {
   const store = make();
   const facts = noticeFacts(store);

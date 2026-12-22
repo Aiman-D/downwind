@@ -39,6 +39,7 @@ export class DayStrip {
     this.columns.replaceChildren(...hours.map((hour, index) => {
       const added = totals.after[index], cleared = Math.max(0, totals.before[index] - added);
       const out = store.activities.find((one) => index >= one.start && index < one.end);
+      const next = Math.min(24, ...store.activities.map((one) => one.start).filter((start) => out && start > out.start));
       const calm = hour.speed < CALM_BELOW;
       return element("div", { class: `column ${out ? "out" : ""} ${out?.start === index ? "first" : ""} ${out?.end === index + 1 ? "last" : ""}` },
         element("span", { class: "wind", style: calm ? "" : `rotate:${blowsTowards(hour.from)}deg;scale:${Math.min(1.35, .7 + hour.speed * .2)}` }, calm ? "○" : "↑"),
@@ -46,7 +47,7 @@ export class DayStrip {
           cleared > .5 ? element("i", { class: "cleared", style: high(cleared) }) : null,
           added > .5 ? element("i", { class: "added", style: high(added) }) : null,
           element("i", { class: "already", style: high(background[index]) })),
-        out?.start === index ? element("span", { class: "what", style: `--span:${out.end - out.start}` }, out.label) : null,
+        out?.start === index ? element("span", { class: "what", style: `--room:${next - out.start}` }, out.label) : null,
         index % 3 === 0 ? element("span", { class: "time" }, clock(index)) : null);
     }));
     this.point();

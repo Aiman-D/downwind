@@ -66,6 +66,7 @@ export class AsksPanel {
           element("span", { class: "who" }, count ? `Ask ${NUMBERS[count]}` : "Ask nobody", count === view.pick && count ? element("em", {}, "Enough") : null),
           element("span", { class: "left" }, element("i", { style: `width:${view.now ? (plan.added / view.now) * 100 : 0}%` }), element("b", {}, amount(plan.added)))))),
       ...cards.map((id) => this.card(id)),
+      this.together(),
       fresh.length ? element("button", { type: "button", class: "main", "data-focus": "start", onclick: () => this.start(fresh) },
         `Ask ${list(fresh.map((ask) => store.neighbour(ask.neighbour).name))}`) : null,
       fresh.length ? element("p", { class: "hint" }, `You'll see the exact words before anything is sent. ${this.usesAi() ? "Your agents write them." : "No AI is used."}`) : null,
@@ -75,6 +76,16 @@ export class AsksPanel {
     if (focused) this.root.querySelector(`[data-focus="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
     if (onCard) this.root.querySelector(`[data-neighbour="${CSS.escape(onCard)}"] h3`)?.focus({ preventScroll: true });
     return undefined;
+  }
+
+  /** What every answer so far adds up to, once there are at least two. */
+  together() {
+    const { store } = this;
+    const offers = [...store.asks].filter(([, entry]) => entry.status === "offered");
+    const promised = [...store.asks.values()].filter((entry) => entry.status === "promised").length;
+    if (!offers.length || offers.length + promised < 2) return null;
+    const left = store.wouldLeave(Object.fromEntries(offers.map(([id, entry]) => [id, entry.offer])));
+    return element("p", { class: "together" }, "Confirm ", offers.length > 2 ? "them all" : offers.length > 1 ? "both" : "this one too", ` and neighbours' dust drops from about ${amount(store.view.now)} to `, element("strong", {}, amount(left)), " µg/m³.");
   }
 
   announce() {
@@ -108,7 +119,7 @@ export class AsksPanel {
     const button = (words, act, main = false) => element("button", { type: "button", class: main ? "main" : "", "data-focus": `${id}-${words}`, onclick: act }, words);
     const buttons = (...all) => element("div", { class: "buttons" }, ...all);
     const says = entry?.say ? element("blockquote", {}, entry.say) : null;
-    const leaves = (change) => `That would leave about ${amount(store.wouldLeave(id, change))} µg/m³ from neighbours.`;
+    const clears = (change) => `This clears about ${amount(Math.max(0, store.view.left - store.wouldLeave({ [id]: change })))} of the ${amount(store.view.now)} µg/m³.`;
     const site = neighbour.url ? element("a", { href: contact.link(neighbour), target: "_blank", rel: "noopener" }, `Open ${neighbour.name}'s site`) : null;
     const skip = () => { store.updateAsk(id, { status: "refused", skip: true }); };
 
@@ -124,7 +135,7 @@ export class AsksPanel {
       asking: () => [element("p", { class: "busy" }, "Waiting for their answer…")],
       offered: () => [
         element("p", { class: "verdict" }, entry.counter ? "They offered something else" : "They said yes"), says,
-        element("p", {}, leaves(entry.offer)),
+        element("p", {}, clears(entry.offer)),
         element("p", { class: "hint" }, "Nothing changes until you confirm it in their own window."),
         buttons(button(`Confirm with ${neighbour.name}`, () => contact.confirm(id), true), button("No thanks", skip)),
       ],

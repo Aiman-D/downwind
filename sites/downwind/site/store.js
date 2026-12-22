@@ -95,9 +95,9 @@ export class Store extends EventTarget {
     return this.cache;
   }
 
-  /** Average neighbours' dust during the activities if one more change were made. */
-  wouldLeave(neighbourId, change) {
-    const changed = this.after().map((one) => (one.id === neighbourId ? { ...one, diary: applyChange(one.diary, change) } : one));
+  /** Average neighbours' dust during the activities if these changes, {neighbourId: change}, were made too. */
+  wouldLeave(changes) {
+    const changed = this.after().map((one) => (changes[one.id] ? { ...one, diary: applyChange(one.diary, changes[one.id]) } : one));
     const dust = addedDust({ neighbours: changed, links: this.view.links });
     let total = 0, span = 0;
     for (const activity of this.activities) {

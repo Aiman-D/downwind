@@ -206,6 +206,7 @@ class App {
     const [title, detail] = this.headline();
     at("headline").textContent = title;
     at("detail").textContent = detail;
+    document.querySelector(".try").hidden = store.asks.size > 0;
     at("which-day").textContent = `${longDate(store.day.date)}, ${store.day.live ? "live forecast" : "a real day we saved"}${this.own ? `, at ${store.place.name}` : ""}`;
     at("saved").setAttribute("aria-pressed", String(!store.day.live));
     at("live").setAttribute("aria-pressed", String(store.day.live));
