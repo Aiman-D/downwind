@@ -60,13 +60,14 @@ for (const site of SITES) {
     continue;
   }
   wrangler(["d1", "execute", name, "--remote", "--file", "packages/kit/server/schema.sql", "--config", config], { stdio: "ignore" });
+  // The site has to exist before it can hold a secret.
+  wrangler(["deploy", "--config", config], { stdio: "inherit" });
   // Each site signs its promises with its own key, made here and sent straight to Cloudflare.
   const secrets = JSON.parse(wrangler(["secret", "list", "--format", "json", "--config", config]).trim() || "[]").map((one) => one.name);
   if (!secrets.includes("SIGNING_KEY")) {
     const { privateKey } = await newSigningKeys();
     wrangler(["secret", "put", "SIGNING_KEY", "--config", config], { input: JSON.stringify(privateKey), stdio: ["pipe", "ignore", "inherit"] });
   }
-  wrangler(["deploy", "--config", config], { stdio: "inherit" });
 }
 
 console.log(dry ? "\nDry run: every worker bundled, nothing was sent." : `\nDone. Check the links between sites with:\n  ORIGINS='${JSON.stringify(ORIGINS)}' npm run check`);
