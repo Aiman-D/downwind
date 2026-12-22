@@ -122,7 +122,7 @@ async function withoutAi() {
       const { browser, page, problems } = await openDownwind();
       try {
         const reached = [];
-        for (let press = 0; press < 8; press += 1) {
+        for (let press = 0; press < 10; press += 1) {
           await page.keyboard.press("Tab");
           reached.push(await page.evaluate(() => document.activeElement.id || document.activeElement.textContent.trim()));
         }

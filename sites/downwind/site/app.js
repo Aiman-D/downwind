@@ -21,6 +21,14 @@ const DONE = new Set(["offered", "waiting", "promised", "confirming", "refused",
 
 class App {
   async start() {
+    // The first-visit hint jumps to the requests and puts focus on the Ask button.
+    document.querySelector(".try a")?.addEventListener("click", (event) => {
+      const ask = document.querySelector('#asks [data-focus="start"]') || document.querySelector("#asks h2");
+      if (!ask) return;
+      event.preventDefault();
+      ask.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      ask.focus({ preventScroll: true });
+    });
     this.own = new URLSearchParams(location.search).has("own");
     const { place, neighbours, day } = this.own ? await this.ownPlace() : await this.demoPlace();
     if (!place) return;
