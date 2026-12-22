@@ -14,6 +14,9 @@ sites change.
 
 Built for the Open Agentic Web Challenge, on the organisers' Agentic Web runtime.
 
+**Try it: [downwind.aiman008.workers.dev](https://downwind.aiman008.workers.dev)**. No key or sign-up needed. The
+[Proof page](https://downwind.aiman008.workers.dev/proof.html) runs the profile's seven checks live.
+
 ![Downwind's map: the wind from the north-east carries a building site's dust towards a school's sports day, and a 24-hour strip shows the day's dust.](docs/screenshots/01-the-day.png)
 
 More screenshots: [asking with consent](docs/screenshots/02-ask-with-consent.png),
