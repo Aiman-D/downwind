@@ -119,6 +119,18 @@ AI: consent before contact, only upwind neighbours, the kit's site end to end, t
 page, phone layout and keyboard use. `npm run check` runs the organisers' partner check
 between every pair of sites.
 
+### How well does a model do?
+
+```bash
+LLM_BASE_URL=https://provider.example/v1 LLM_MODEL=some/model LLM_API_KEY=your-key npm run rate-model
+```
+
+This gives a model 20 of Downwind's jobs in Chrome, each in a fresh tab: six days typed
+in different ways, ten asks from the button and the chat, and four notices in three
+languages. It reports what the model got right, how often the page had to step in, and how
+long each took, and saves the table in `.dev/model-ratings/`. The key stays in the local
+server and never reaches the browser. Any OpenAI-compatible provider works.
+
 ## Deploy
 
 See [deploy/README.md](deploy/README.md). Each site is a Cloudflare Worker on its own
