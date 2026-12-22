@@ -149,14 +149,18 @@ class App {
     if (this.agents?.ready) {
       status.textContent = "Reading your day…";
       at("say").querySelector("button").disabled = true;
-      try { status.textContent = await this.agents.turn(text); at("day-text").value = ""; return; }
-      catch (error) { console.error(error); } finally { at("say").querySelector("button").disabled = false; }
+      const before = this.store.activities;
+      try {
+        const answer = await this.agents.turn(`Set the outdoor activities on this page with website_set_day, from this: ${text}`);
+        // A small model may answer without setting anything. Then the page reads it, below.
+        if (this.store.activities !== before || !readDay(text).length) { status.textContent = answer; at("day-text").value = ""; return; }
+      } catch (error) { console.error(error); } finally { at("say").querySelector("button").disabled = false; }
     }
     const activities = readDay(text);
     if (!activities.length) { status.textContent = "I couldn't find any times in that. Try \"Sports day 8 to 11\"."; return; }
     this.setActivities(activities);
     at("day-text").value = "";
-    status.textContent = `Read without AI: ${list(activities.map((one) => `${one.label}, ${clock(one.start)} to ${clock(one.end)}`))}.`;
+    status.textContent = `${this.agents?.ready ? "Your agent didn't set the day, so this page read it" : "Read without AI"}: ${list(activities.map((one) => `${one.label}, ${clock(one.start)} to ${clock(one.end)}`))}.`;
   }
 
   async useSaved() {

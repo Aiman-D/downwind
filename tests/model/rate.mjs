@@ -11,7 +11,7 @@
 //   4 notices, in English, Hindi, Marathi  was one written, in that language?
 //
 // It also counts how often the page had to step in: a request the page replaced because
-// it said too much or left something out, or a notice it refused. Those are safe, but
+// it said too much or left something out, or a notice it refused, or a day it read itself because the model didn't set it. Those are safe, but
 // show how much the model leans on the checks. Results go to the console and to
 // .dev/model-ratings/<model>.md.
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -130,7 +130,9 @@ try {
       await page.waitForTimeout(500);
       const got = await read();
       const ok = JSON.stringify(got) === want;
-      return { ok, note: ok ? "" : `got ${JSON.stringify(got)}; page said "${await page.locator("#say-status").innerText()}"` };
+      const stepped = /this page read it/.test(await page.locator("#say-status").innerText()) ? 1 : 0;
+      if (ok && stepped) return { ok, stepped, note: "the model didn't set it, so the page read it" };
+      return { ok, stepped, note: ok ? "" : `got ${JSON.stringify(got)}; page said "${await page.locator("#say-status").innerText()}"` };
     });
   }
 

@@ -25,6 +25,16 @@ test("reads times from a plain sentence", () => {
 const ask = { date: "2026-12-15", jobId: "dig", label: "Basement digging", change: "shift", from: 8, start: 11, end: 15 };
 const secrets = ["Khadi Lane School", "Sports day", "Football practice"];
 
+test("reads the ways people really say it", () => {
+  const read = (text) => readDay(text).map(({ label, start, end }) => [label, start, end]);
+  assert.deepEqual(read("We're outside for recess from 10:00 to 11:00"), [["Recess", 10, 11]]);
+  assert.deepEqual(read("Morning drill at 7 for two hours, cricket 4 to 6 pm"), [["Drill", 7, 9], ["Cricket", 16, 18]]);
+  assert.deepEqual(read("Picnic on the lawn from 11 am till 2"), [["Picnic", 11, 14]]);
+  assert.deepEqual(read("Annual day rehearsal on the ground, 1 to 5 in the afternoon"), [["Annual day rehearsal", 13, 17]]);
+  assert.deepEqual(read("Football at 4 for an hour"), [["Football", 16, 17]]);
+  assert.deepEqual(read("Swimming at 11 am for 3 hours"), [["Swimming", 11, 14]]);
+});
+
 test("a place search drops words until something matches, and looks up the dropped ones too", async () => {
   assert.deepEqual(searchTries("Kharghar Sector 12, Navi Mumbai"), ["Kharghar Sector 12", "Kharghar Sector", "Kharghar"]);
   assert.deepEqual(searchTries("  "), []);
