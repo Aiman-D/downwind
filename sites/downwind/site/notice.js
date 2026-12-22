@@ -15,8 +15,9 @@ const TIME = {
 };
 const RANGE = {
   en: (start, end) => `${TIME.en(start)} to ${TIME.en(end)}`,
-  hi: (start, end) => `${TIME.hi(start)} से ${TIME.hi(end)} तक`,
-  mr: (start, end) => `${partOfDay("mr", start)} ${twelve(start)} ते ${partOfDay("mr", end)} ${twelve(end)}`,
+  // Within one part of the day, people say the part once: "सकाळी 8 ते 11".
+  hi: (start, end) => (partOfDay("hi", start) === partOfDay("hi", end) ? `${partOfDay("hi", start)} ${twelve(start)} से ${twelve(end)} बजे तक` : `${TIME.hi(start)} से ${TIME.hi(end)} तक`),
+  mr: (start, end) => `${partOfDay("mr", start)} ${twelve(start)} ते ${partOfDay("mr", start) === partOfDay("mr", end) ? "" : `${partOfDay("mr", end)} `}${twelve(end)}`,
 };
 const LOCALE = { en: "en-GB", hi: "hi-IN-u-nu-latn", mr: "mr-IN-u-nu-latn" };
 const lower = (text) => text.charAt(0).toLowerCase() + text.slice(1);
@@ -31,20 +32,20 @@ const WORDS = {
     others: "There will still be some dust in the air. If you have asthma or a cough, follow your usual plan.",
   },
   hi: {
-    outside: "बाहर रहने का समय:",
-    asked: "हमने देखा कि हवा किस तरफ़ से आएगी, और पड़ोसियों से उनकी धूल कम करने को कहा।",
+    outside: "बाहर की गतिविधियों का समय:",
+    asked: "हमने देखा कि हवा किस तरफ़ से आएगी, और पड़ोसियों से धूल कम रखने का अनुरोध किया।",
     shift: (one) => `${one.name}: ${one.label} का काम ${TIME.hi(one.from)} के बजाय ${TIME.hi(one.start)} शुरू होगा।`,
     damp: (one) => `${one.name}: ${one.label} के दौरान पानी छिड़ककर धूल दबाई जाएगी।`,
-    school: "फिर भी हवा में थोड़ी धूल रहेगी। अगर आपके बच्चे को दमा या खाँसी है, तो रोज़ की सावधानी रखें और शिक्षक को बताएँ।",
-    others: "फिर भी हवा में थोड़ी धूल रहेगी। अगर आपको दमा या खाँसी है, तो रोज़ की सावधानी रखें।",
+    school: "फिर भी हवा में थोड़ी धूल रहेगी। अगर आपके बच्चे को दमा या खाँसी है, तो हमेशा की तरह सावधानी बरतें और शिक्षक को बताएँ।",
+    others: "फिर भी हवा में थोड़ी धूल रहेगी। अगर आपको दमा या खाँसी है, तो हमेशा की तरह सावधानी बरतें।",
   },
   mr: {
-    outside: "बाहेर असण्याची वेळ:",
-    asked: "वारा कोणत्या दिशेने येईल ते पाहून आम्ही शेजाऱ्यांना धूळ कमी करण्याची विनंती केली.",
+    outside: "बाहेरील कार्यक्रमांची वेळ:",
+    asked: "वारा कोणत्या दिशेने येणार हे पाहून आम्ही शेजाऱ्यांना धूळ कमी ठेवण्याची विनंती केली.",
     shift: (one) => `${one.name}: ${one.label} हे काम ${partOfDay("mr", one.from)} ${twelve(one.from)} वाजण्याऐवजी ${TIME.mr(one.start)} सुरू होईल.`,
     damp: (one) => `${one.name}: ${one.label} सुरू असताना पाणी मारून धूळ कमी ठेवली जाईल.`,
-    school: "तरीही हवेत थोडी धूळ असेल. तुमच्या मुलाला दमा किंवा खोकला असेल, तर नेहमीची काळजी घ्या आणि शिक्षकांना सांगा.",
-    others: "तरीही हवेत थोडी धूळ असेल. तुम्हाला दमा किंवा खोकला असेल, तर नेहमीची काळजी घ्या.",
+    school: "तरीही हवेत थोडी धूळ असेल. तुमच्या पाल्याला दमा किंवा खोकला असेल, तर नेहमीप्रमाणे काळजी घ्या आणि शिक्षकांना सांगा.",
+    others: "तरीही हवेत थोडी धूळ असेल. तुम्हाला दमा किंवा खोकला असेल, तर नेहमीप्रमाणे काळजी घ्या.",
   },
 };
 

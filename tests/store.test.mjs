@@ -66,6 +66,9 @@ test("a notice names midnight and a changed start the way people say them", () =
   assert.match(writeNotice(facts, "mr"), /सकाळी 8 वाजण्याऐवजी सकाळी 11 वाजता सुरू होईल/);
   assert.match(writeNotice(facts, "hi"), /सुबह 8 बजे के बजाय सुबह 11 बजे शुरू होगा/);
   for (const language of ["en", "hi", "mr"]) assert.equal(noticeProblem(writeNotice(facts, language), facts), "");
+  const day = { ...facts, activities: [{ label: "A", start: 8, end: 11 }, { label: "B", start: 11, end: 14 }] };
+  assert.match(writeNotice(day, "hi"), /A: सुबह 8 से 11 बजे तक\n• B: सुबह 11 बजे से दोपहर 2 बजे तक/);
+  assert.match(writeNotice(day, "mr"), /A: सकाळी 8 ते 11\n• B: सकाळी 11 ते दुपारी 2/);
 });
 
 test("a notice uses only facts, and an agent's notice with a new number is refused", () => {
