@@ -60,6 +60,14 @@ test("what the answers add up to before confirming is what the page shows after"
   assert.ok(Math.abs(store.view.left - together) < 1e-9);
 });
 
+test("a notice names midnight and a changed start the way people say them", () => {
+  const facts = { place: "Test", kind: "school", date: "2026-12-15", activities: [{ label: "Fair", start: 20, end: 24 }], promises: [{ name: "Tern Tower", label: "Digging", change: "shift", from: 8, start: 11 }] };
+  assert.match(writeNotice(facts, "en"), /Fair: 8 pm to midnight/);
+  assert.match(writeNotice(facts, "mr"), /सकाळी 8 वाजण्याऐवजी सकाळी 11 वाजता सुरू होईल/);
+  assert.match(writeNotice(facts, "hi"), /सुबह 8 बजे के बजाय सुबह 11 बजे शुरू होगा/);
+  for (const language of ["en", "hi", "mr"]) assert.equal(noticeProblem(writeNotice(facts, language), facts), "");
+});
+
 test("a notice uses only facts, and an agent's notice with a new number is refused", () => {
   const store = make();
   const facts = noticeFacts(store);
